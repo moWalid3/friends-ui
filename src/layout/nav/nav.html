@@ -1,0 +1,43 @@
+<p-menubar [model]="items" class="border-none! rounded-none! px-8!">
+  <ng-template #start>
+    <a routerLink="/">
+      <h1 class="text-primary logo-font text-xl font-semibold">Friends</h1>
+    </a>
+  </ng-template>
+  <ng-template #item let-item let-root="root">
+    <a pRipple class="flex items-center px-3 py-2 cursor-pointer gap-2">
+      <span class="text-sm">{{ item.label }}</span>
+      @if (item.badge) {
+        <p-badge [class]="root ? '' : 'ms-auto'" [value]="item.badge" />
+      }
+      @if (item.shortcut) {
+        <span
+          class="ms-auto border border-surface rounded-sm bg-emphasis text-muted-color text-xs p-1"
+          >{{ item.shortcut }}</span
+        >
+      }
+      @if (item.items) {
+        <i [class]="'ms-auto pi ' + (root ? 'pi-angle-down' : 'pi-angle-right')"></i>
+      }
+    </a>
+  </ng-template>
+  <ng-template #end>
+    <div class="flex items-center gap-2">
+      <button
+        (click)="themeService.toggleDarkMode()"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-surface-500 hover:text-primary-600 hover:bg-primary-50 dark:text-surface-400 dark:hover:text-primary-400 dark:hover:bg-surface-800 transition-all duration-200 focus:outline-none cursor-pointer"
+        pTooltip="{{ themeService.isDarkMode() ? 'Light Mode' : 'Dark Mode' }}"
+        tooltipPosition="bottom"
+        showDelay="300"
+        tooltipStyleClass="text-sm"
+      >
+        <i class="pi text-xl" [class]="themeService.isDarkMode() ? 'pi-sun' : 'pi-moon'"></i>
+      </button>
+
+      <p-avatar
+        image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png"
+        shape="circle"
+      />
+    </div>
+  </ng-template>
+</p-menubar>
