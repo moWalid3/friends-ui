@@ -1,3 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import '@openng/optimus-ui-tailwindcss';
+@custom-variant dark (&:where(.my-app-dark, .my-app-dark *));
+@import '@openng/icons/openng-icons.css';
+
+html {
+  font-size: 14px;
+}
+
+.my-app-dark body {
+  background-color: var(--color-surface-950);
+}
+
+body {
+  background-color: var(--color-surface-100);
+}
