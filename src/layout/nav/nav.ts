@@ -9,6 +9,7 @@ import { TooltipModule } from '@openng/optimus-ui/tooltip';
 
 import { ThemeService } from '../../core/services/theme-service';
 import { RouterLink } from '@angular/router';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 @Component({
   imports: [
@@ -19,6 +20,7 @@ import { RouterLink } from '@angular/router';
     RippleModule,
     TooltipModule,
     RouterLink,
+    ButtonModule,
   ],
   selector: 'app-nav',
   styleUrl: './nav.css',

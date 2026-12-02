@@ -1,12 +1,12 @@
-<p-menubar [model]="items" class="border-none! rounded-none! px-8!">
+<p-menubar [model]="items" class="border-none! rounded-none! px-8! py-3!">
   <ng-template #start>
     <a routerLink="/">
-      <h1 class="text-primary logo-font text-xl font-semibold">Friends</h1>
+      <h1 class="text-primary special-font text-2xl font-semibold">Friends</h1>
     </a>
   </ng-template>
   <ng-template #item let-item let-root="root">
     <a pRipple class="flex items-center px-3 py-2 cursor-pointer gap-2">
-      <span class="text-sm">{{ item.label }}</span>
+      <span class="text-">{{ item.label }}</span>
       @if (item.badge) {
         <p-badge [class]="root ? '' : 'ms-auto'" [value]="item.badge" />
       }
@@ -22,21 +22,16 @@
     </a>
   </ng-template>
   <ng-template #end>
-    <div class="flex items-center gap-2">
-      <button
-        (click)="themeService.toggleDarkMode()"
-        class="w-10 h-10 rounded-full flex items-center justify-center text-surface-500 hover:text-primary-600 hover:bg-primary-50 dark:text-surface-400 dark:hover:text-primary-400 dark:hover:bg-surface-800 transition-all duration-200 focus:outline-none cursor-pointer"
+    <div class="flex items-center gap-3">
+      <p-button label="Sign up" variant="outlined" />
+      <p-button label="Sign In" />
+      <p-button
+        [icon]="themeService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
         pTooltip="{{ themeService.isDarkMode() ? 'Light Mode' : 'Dark Mode' }}"
         tooltipPosition="bottom"
         showDelay="300"
         tooltipStyleClass="text-sm"
-      >
-        <i class="pi text-xl" [class]="themeService.isDarkMode() ? 'pi-sun' : 'pi-moon'"></i>
-      </button>
-
-      <p-avatar
-        image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png"
-        shape="circle"
+        (onClick)="themeService.toggleDarkMode()"
       />
     </div>
   </ng-template>

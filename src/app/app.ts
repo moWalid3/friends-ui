@@ -7,5 +7,8 @@ import { Nav } from '../layout/nav/nav';
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
+  host: {
+    class: 'min-h-dvh flex flex-col',
+  },
 })
 export class App {}
