@@ -1,0 +1,56 @@
+<p-card
+  class="max-w-sm w-full"
+  header="Welcome back"
+  subheader="Sign in with your email to continue."
+>
+  <form [formGroup]="signInForm" (ngSubmit)="onSubmit()" class="space-y-6 mt-3">
+    <div class="flex flex-col">
+      <label for="email">Email</label>
+      <input
+        pInputText
+        class="mt-2 mb-1"
+        id="email"
+        type="email"
+        formControlName="email"
+        [invalid]="isInvalid('email')"
+      />
+      @if (isInvalid('email') && signInForm.controls.email.hasError('required')) {
+        <p-message severity="error" size="small" variant="simple">Email is required.</p-message>
+      }
+      @if (isInvalid('email') && signInForm.controls.email.hasError('pattern')) {
+        <p-message severity="error" size="small" variant="simple">
+          Please enter a valid email.
+        </p-message>
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="password">Password</label>
+      <input
+        pInputText
+        class="mt-2 mb-1"
+        id="password"
+        type="password"
+        formControlName="password"
+        [invalid]="isInvalid('password')"
+      />
+      @if (isInvalid('password') && signInForm.controls.password.hasError('required')) {
+        <p-message severity="error" size="small" variant="simple">Password is required.</p-message>
+      }
+      @if (isInvalid('password') && signInForm.controls.password.hasError('pattern')) {
+        <p-message severity="error" size="small" variant="simple">
+          Password must contain at least 8 characters, including one uppercase letter, one lowercase
+          letter, one number, and one special character (!@#$%^&*).
+        </p-message>
+      }
+    </div>
+    <p-button [disabled]="signInForm.invalid" type="submit" label="Sign in" styleClass="w-full" />
+  </form>
+  <ng-template #footer>
+    <div class="flex flex-col gap-4">
+      <div class="text-center text-surface-500 text-sm">
+        Don't have an account?
+        <p-button routerLink="/sign-up" label="Sign up" link />
+      </div>
+    </div>
+  </ng-template>
+</p-card>

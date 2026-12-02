@@ -1,15 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { AvatarModule } from '@openng/optimus-ui/avatar';
 import { BadgeModule } from '@openng/optimus-ui/badge';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MenubarModule } from '@openng/optimus-ui/menubar';
 import { RippleModule } from '@openng/optimus-ui/ripple';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 
 import { ThemeService } from '../../core/services/theme-service';
-import { RouterLink } from '@angular/router';
-import { ButtonModule } from '@openng/optimus-ui/button';
 
 @Component({
   imports: [

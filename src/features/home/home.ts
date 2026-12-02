@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [ButtonModule],
+  imports: [ButtonModule, RouterLink],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
