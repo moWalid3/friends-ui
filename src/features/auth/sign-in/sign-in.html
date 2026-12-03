@@ -16,8 +16,7 @@
       />
       @if (isInvalid('email') && signInForm.controls.email.hasError('required')) {
         <p-message severity="error" size="small" variant="simple">Email is required.</p-message>
-      }
-      @if (isInvalid('email') && signInForm.controls.email.hasError('pattern')) {
+      } @else if (isInvalid('email') && signInForm.controls.email.hasError('pattern')) {
         <p-message severity="error" size="small" variant="simple">
           Please enter a valid email.
         </p-message>
@@ -35,8 +34,7 @@
       />
       @if (isInvalid('password') && signInForm.controls.password.hasError('required')) {
         <p-message severity="error" size="small" variant="simple">Password is required.</p-message>
-      }
-      @if (isInvalid('password') && signInForm.controls.password.hasError('pattern')) {
+      } @else if (isInvalid('password') && signInForm.controls.password.hasError('pattern')) {
         <p-message severity="error" size="small" variant="simple">
           Password must contain at least 8 characters, including one uppercase letter, one lowercase
           letter, one number, and one special character (!@#$%^&*).
