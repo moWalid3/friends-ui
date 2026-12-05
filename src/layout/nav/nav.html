@@ -5,7 +5,13 @@
     </a>
   </ng-template>
   <ng-template #item let-item let-root="root">
-    <a pRipple class="flex items-center px-3 py-2 cursor-pointer gap-2">
+    <a
+      pRipple
+      [routerLink]="item.routerLink"
+      routerLinkActive="bg-surface-100 rounded-md dark:bg-surface-800"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="flex items-center px-3 py-2 cursor-pointer gap-2"
+    >
       <span class="text-">{{ item.label }}</span>
       @if (item.badge) {
         <p-badge [class]="root ? '' : 'ms-auto'" [value]="item.badge" />
@@ -23,8 +29,10 @@
   </ng-template>
   <ng-template #end>
     <div class="flex items-center gap-3">
-      <p-button routerLink="/sign-up" label="Sign Up" variant="outlined" />
-      <p-button routerLink="/sign-in" label="Sign In" />
+      @if (!authService.currentUser()) {
+        <p-button routerLink="/sign-up" label="Sign Up" variant="outlined" />
+        <p-button routerLink="/sign-in" label="Sign In" />
+      }
       <p-button
         [icon]="themeService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
         pTooltip="{{ themeService.isDarkMode() ? 'Light Mode' : 'Dark Mode' }}"
@@ -33,6 +41,28 @@
         tooltipStyleClass="text-sm"
         (onClick)="themeService.toggleDarkMode()"
       />
+      @if (authService.currentUser()) {
+        <div>
+          <p-menu #menu [model]="avatarItems" [popup]="true" styleClass="w-40" />
+          <p-button
+            link
+            rounded
+            class="flex justify-center items-center"
+            styleClass="p-0!"
+            (onClick)="menu.toggle($event)"
+          >
+            <img
+              [src]="
+                authService.currentUser()?.imageUrl
+                  ? authService.currentUser()?.imageUrl
+                  : 'user.png'
+              "
+              class="w-[35px] rounded-full"
+              alt="Member image"
+            />
+          </p-button>
+        </div>
+      }
     </div>
   </ng-template>
 </p-menubar>

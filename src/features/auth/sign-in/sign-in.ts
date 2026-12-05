@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CardModule } from '@openng/optimus-ui/card';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { AuthService } from '../../../core/services/auth-service';
+import { LoginData } from '../../../core/types/auth';
 
 @Component({
   imports: [
@@ -23,6 +25,8 @@ import { MessageModule } from '@openng/optimus-ui/message';
   },
 })
 export class SignIn {
+  private authService = inject(AuthService);
+  private router = inject(Router);
   protected signInForm = new FormGroup({
     email: new FormControl('', [
       Validators.required,
@@ -40,7 +44,16 @@ export class SignIn {
   }
 
   onSubmit() {
-    console.log(this.signInForm.valid);
-    console.log(this.signInForm.value);
+    if (this.signInForm.invalid) return;
+
+    const loginData: LoginData = {
+      email: this.signInForm.getRawValue().email ?? '',
+      password: this.signInForm.getRawValue().password ?? '',
+    };
+
+    this.authService.login(loginData).subscribe({
+      next: () => this.router.navigateByUrl('/members'),
+      error: (error) => console.log(error),
+    });
   }
 }

@@ -1,13 +1,61 @@
 import { Routes } from '@angular/router';
-import { Home } from '../features/home/home';
-import { UiTest } from '../shared/ui-test/ui-test';
+import { authGuard } from '../core/guards/auth-guard';
+import { guestGuard } from '../core/guards/guest-guard';
 import { SignIn } from '../features/auth/sign-in/sign-in';
 import { SignUp } from '../features/auth/sign-up/sign-up';
+import { Home } from '../features/home/home';
+import { UiTest } from '../shared/ui-test/ui-test';
 
 export const routes: Routes = [
   {
     path: '',
     component: Home,
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'members',
+        loadComponent: () =>
+          import('../features/members/member-list/member-list').then((mod) => mod.MemberList),
+      },
+      {
+        path: 'members/:id',
+        loadComponent: () =>
+          import('../features/members/member-detailed/member-detailed').then(
+            (mod) => mod.MemberDetailed,
+          ),
+        children: [
+          {
+            path: '',
+            redirectTo: 'profile',
+            pathMatch: 'full',
+          },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('../features/members/member-profile/member-profile').then(
+                (mod) => mod.MemberProfile,
+              ),
+          },
+          {
+            path: 'photos',
+            loadComponent: () =>
+              import('../features/members/member-photos/member-photos').then(
+                (mod) => mod.MemberPhotos,
+              ),
+          },
+          {
+            path: 'messages',
+            loadComponent: () =>
+              import('../features/members/member-messages/member-messages').then(
+                (mod) => mod.MemberMessages,
+              ),
+          },
+        ],
+      },
+    ],
   },
   {
     path: 'test',
@@ -16,9 +64,11 @@ export const routes: Routes = [
   {
     path: 'sign-in',
     component: SignIn,
+    canActivate: [guestGuard],
   },
   {
     path: 'sign-up',
     component: SignUp,
+    canActivate: [guestGuard],
   },
 ];

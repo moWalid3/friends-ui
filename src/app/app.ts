@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Nav } from '../layout/nav/nav';
+import { LoadingBar } from '../shared/loading-bar/loading-bar';
 
 @Component({
-  imports: [RouterOutlet, Nav],
+  imports: [RouterOutlet, Nav, LoadingBar],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

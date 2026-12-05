@@ -1,14 +1,16 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { AvatarModule } from '@openng/optimus-ui/avatar';
 import { BadgeModule } from '@openng/optimus-ui/badge';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MenuModule } from '@openng/optimus-ui/menu';
 import { MenubarModule } from '@openng/optimus-ui/menubar';
 import { RippleModule } from '@openng/optimus-ui/ripple';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 
+import { AuthService } from '../../core/services/auth-service';
 import { ThemeService } from '../../core/services/theme-service';
 
 @Component({
@@ -19,7 +21,9 @@ import { ThemeService } from '../../core/services/theme-service';
     InputTextModule,
     RippleModule,
     TooltipModule,
+    MenuModule,
     RouterLink,
+    RouterLinkActive,
     ButtonModule,
   ],
   selector: 'app-nav',
@@ -28,18 +32,25 @@ import { ThemeService } from '../../core/services/theme-service';
 })
 export class Nav implements OnInit {
   protected themeService = inject(ThemeService);
+  protected authService = inject(AuthService);
 
   items: MenuItem[] | undefined;
+
+  avatarItems: MenuItem[] | undefined;
 
   ngOnInit() {
     this.items = [
       {
         label: 'Home',
-        icon: 'pi pi-home',
+        routerLink: '/',
       },
       {
-        label: 'List',
-        icon: 'pi pi-home',
+        label: 'Members',
+        routerLink: '/members',
+      },
+      {
+        label: 'Test',
+        routerLink: '/test',
       },
       {
         label: 'Projects',
@@ -65,6 +76,21 @@ export class Nav implements OnInit {
             shortcut: '⌘+U',
           },
         ],
+      },
+    ];
+
+    this.avatarItems = [
+      {
+        label: 'Edit profile',
+        icon: 'pi pi-pencil',
+        routerLink: `members/${this.authService.currentUser()?.id}/profile`,
+      },
+      {
+        label: 'Sign out',
+        icon: 'pi pi-sign-out',
+        command: () => {
+          this.authService.logout();
+        },
       },
     ];
   }

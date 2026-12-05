@@ -164,6 +164,20 @@
                   </p-message>
                 }
               </div>
+              <div class="flex flex-col">
+                <label for="description">Description</label>
+                <textarea
+                  pTextarea
+                  class="mt-2 mb-1"
+                  id="description"
+                  formControlName="description"
+                ></textarea>
+                @if (isControlInvalid('profile', 'description', 'maxlength')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Description can not exceed 500 characters.
+                  </p-message>
+                }
+              </div>
             </div>
 
             <div class="flex pt-5 justify-between">

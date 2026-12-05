@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CardModule } from '@openng/optimus-ui/card';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
@@ -7,15 +8,13 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { RadioButtonModule } from '@openng/optimus-ui/radiobutton';
 import { StepperModule } from '@openng/optimus-ui/stepper';
+import { TextareaModule } from '@openng/optimus-ui/textarea';
 import {
   noFutureDateValidator,
   passwordsMatchValidator,
 } from '../../../core/helpers/costomValidators';
-
-enum Gender {
-  Male = 1,
-  Female = 2,
-}
+import { AuthService } from '../../../core/services/auth-service';
+import { Gender, RegisterData } from '../../../core/types/auth';
 
 @Component({
   imports: [
@@ -26,6 +25,7 @@ enum Gender {
     CardModule,
     RadioButtonModule,
     DatePickerModule,
+    TextareaModule,
     ReactiveFormsModule,
   ],
   selector: 'app-sign-up',
@@ -36,27 +36,38 @@ enum Gender {
   },
 })
 export class SignUp {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private fb = inject(NonNullableFormBuilder);
+
   protected today = new Date();
-  protected signUpForm = new FormGroup({
-    credentials: new FormGroup({
-      name: new FormControl('', [Validators.required, Validators.minLength(2)]),
-      email: new FormControl('', [
-        Validators.required,
-        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
-      ]),
-      password: new FormControl('', [
-        Validators.required,
-        Validators.pattern(
-          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/,
-        ),
-      ]),
-      confirmPassword: new FormControl('', [Validators.required, passwordsMatchValidator]),
+  protected signUpForm = this.fb.group({
+    credentials: this.fb.group({
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
+        ],
+      ],
+      password: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/,
+          ),
+        ],
+      ],
+      confirmPassword: ['', [Validators.required, passwordsMatchValidator]],
     }),
-    profile: new FormGroup({
-      gender: new FormControl<Gender>(Gender.Male, [Validators.required]),
-      dateOfBirth: new FormControl('', [Validators.required, noFutureDateValidator]),
-      city: new FormControl('', [Validators.required, Validators.minLength(2)]),
-      country: new FormControl('', [Validators.required, Validators.minLength(2)]),
+    profile: this.fb.group({
+      gender: [Gender.Male, Validators.required],
+      dateOfBirth: ['', [Validators.required, noFutureDateValidator]],
+      city: ['', [Validators.required, Validators.minLength(2)]],
+      country: ['', [Validators.required, Validators.minLength(2)]],
+      description: ['', [Validators.maxLength(500)]],
     }),
   });
 
@@ -66,7 +77,21 @@ export class SignUp {
   }
 
   onSubmit() {
-    console.log(this.signUpForm.valid);
-    console.log(this.signUpForm.value);
+    if (this.signUpForm.invalid) return;
+
+    const { confirmPassword, ...credentials } = this.signUpForm.getRawValue().credentials;
+
+    const registerData: RegisterData = {
+      ...credentials,
+      ...this.signUpForm.getRawValue().profile,
+      dateOfBirth: new Date(this.signUpForm.getRawValue().profile.dateOfBirth)
+        .toISOString()
+        .split('T')[0],
+    };
+
+    this.authService.register(registerData).subscribe({
+      next: () => this.router.navigateByUrl('/members'),
+      error: (error) => console.log(error),
+    });
   }
 }

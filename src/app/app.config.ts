@@ -1,14 +1,17 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withViewTransitions } from '@angular/router';
 import { provideOptimus } from '@openng/optimus-ui/config';
 
 import { MyPreset } from '../core/constants/theme-preset';
+import { loadingInterceptor } from '../core/interceptors/loading-interceptor';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withViewTransitions()),
+    provideHttpClient(withInterceptors([loadingInterceptor])),
     provideOptimus({
       theme: {
         preset: MyPreset,
