@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { tap } from 'rxjs';
+import { catchError, EMPTY, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginData, RegisterData, User } from '../types/auth';
 
@@ -10,6 +10,20 @@ export class AuthService {
   private http = inject(HttpClient);
   private user = signal<User | undefined>(undefined);
   currentUser = this.user.asReadonly();
+  interval = signal<number | undefined>(undefined);
+
+  initializeAuth() {
+    return this.refreshToken().pipe(
+      tap(() => {
+        if (this.interval === undefined) {
+          this.startTokenRefreshInterval();
+        }
+      }),
+      catchError(() => {
+        return EMPTY;
+      }),
+    );
+  }
 
   register(registerData: RegisterData) {
     return this.http
@@ -40,22 +54,30 @@ export class AuthService {
   refreshToken() {
     return this.http
       .post<User>(this.apiUrl + '/auth/refresh-token', {}, { withCredentials: true })
-      .subscribe({
-        next: (user) => {
-          this.user.set(user);
-        },
-        error: () => {
-          this.logout();
-        },
-      });
+      .pipe(
+        tap({
+          next: (user) => {
+            this.user.set(user);
+          },
+          // error: () => {
+          //   this.logout().subscribe();
+          // },
+        }),
+      );
   }
 
   startTokenRefreshInterval() {
-    setInterval(() => this.refreshToken(), environment.tokenExpirationInMinutes * 1000);
+    const interval = setInterval(
+      () => this.refreshToken().subscribe(),
+      environment.tokenExpirationInMinutes * 1000,
+    );
+    this.interval.set(interval);
   }
 
   logout() {
-    this.http
+    clearInterval(this.interval());
+
+    return this.http
       .post(
         this.apiUrl + '/auth/logout',
         {},
@@ -66,13 +88,12 @@ export class AuthService {
           },
         },
       )
-      .subscribe({
-        next: () => {
-          this.user.set(undefined);
-          // localStorage.removeItem('filters');
-          // this.likesService.clearLikeIds();
-          // this.presenceService.stopHubConnection();
-        },
-      });
+      .pipe(
+        tap({
+          next: () => {
+            this.user.set(undefined);
+          },
+        }),
+      );
   }
 }

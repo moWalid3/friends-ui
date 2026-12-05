@@ -64,11 +64,13 @@ export const routes: Routes = [
   {
     path: 'sign-in',
     component: SignIn,
+    runGuardsAndResolvers: 'always',
     canActivate: [guestGuard],
   },
   {
     path: 'sign-up',
     component: SignUp,
+    runGuardsAndResolvers: 'always',
     canActivate: [guestGuard],
   },
 ];
