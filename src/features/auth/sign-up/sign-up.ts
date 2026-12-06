@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CardModule } from '@openng/optimus-ui/card';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
@@ -36,10 +37,12 @@ import { Gender, RegisterData } from '../../../core/types/auth';
   },
 })
 export class SignUp {
+  private messageService = inject(MessageService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private fb = inject(NonNullableFormBuilder);
 
+  protected errors = signal<string[]>([]);
   protected today = new Date();
   protected signUpForm = this.fb.group({
     credentials: this.fb.group({
@@ -78,6 +81,7 @@ export class SignUp {
 
   onSubmit() {
     if (this.signUpForm.invalid) return;
+    this.errors.set([]);
 
     const { confirmPassword, ...credentials } = this.signUpForm.getRawValue().credentials;
 
@@ -90,8 +94,18 @@ export class SignUp {
     };
 
     this.authService.register(registerData).subscribe({
-      next: () => this.router.navigateByUrl('/members'),
-      error: (error) => console.log(error),
+      next: () => {
+        this.router.navigateByUrl('/members');
+        this.messageService.add({ severity: 'success', summary: 'Signed up successfully' });
+      },
+      error: (error) => {
+        if (Array.isArray(error)) {
+          this.errors.set(error);
+        }
+        if (error.error.detail) {
+          this.errors.set([error.error.detail]);
+        }
+      },
     });
   }
 }

@@ -1,27 +1,23 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, EMPTY, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginData, RegisterData, User } from '../types/auth';
 
 @Service()
 export class AuthService {
-  private apiUrl = environment.apiUrl;
   private http = inject(HttpClient);
+  private router = inject(Router);
+  private apiUrl = environment.apiUrl;
   private user = signal<User | undefined>(undefined);
   currentUser = this.user.asReadonly();
   interval = signal<number | undefined>(undefined);
 
   initializeAuth() {
     return this.refreshToken().pipe(
-      tap(() => {
-        if (this.interval === undefined) {
-          this.startTokenRefreshInterval();
-        }
-      }),
-      catchError(() => {
-        return EMPTY;
-      }),
+      tap(() => this.startTokenRefreshInterval()),
+      catchError(() => EMPTY),
     );
   }
 
@@ -60,40 +56,30 @@ export class AuthService {
             this.user.set(user);
           },
           // error: () => {
-          //   this.logout().subscribe();
+          //   this.logout();
           // },
         }),
       );
   }
 
   startTokenRefreshInterval() {
-    const interval = setInterval(
-      () => this.refreshToken().subscribe(),
-      environment.tokenExpirationInMinutes * 1000,
-    );
-    this.interval.set(interval);
+    if (this.interval() === undefined) {
+      const interval = setInterval(
+        () => this.refreshToken().subscribe(),
+        environment.tokenExpirationInMinutes * 1000,
+      );
+      this.interval.set(interval);
+    }
   }
 
   logout() {
-    clearInterval(this.interval());
+    this.http.post(this.apiUrl + '/auth/logout', {}, { withCredentials: true }).subscribe();
+    this.logoutClient();
+  }
 
-    return this.http
-      .post(
-        this.apiUrl + '/auth/logout',
-        {},
-        {
-          withCredentials: true,
-          headers: {
-            authorization: `Bearer ${this.user()?.token}`,
-          },
-        },
-      )
-      .pipe(
-        tap({
-          next: () => {
-            this.user.set(undefined);
-          },
-        }),
-      );
+  logoutClient() {
+    clearInterval(this.interval());
+    this.user.set(undefined);
+    this.router.navigateByUrl('/sign-in');
   }
 }

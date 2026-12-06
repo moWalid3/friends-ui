@@ -6,18 +6,24 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withViewTransitions } from '@angular/router';
+import { MessageService } from '@openng/optimus-ui/api';
 import { provideOptimus } from '@openng/optimus-ui/config';
 
 import { MyPreset } from '../core/constants/theme-preset';
+import { cacheInterceptor } from '../core/interceptors/cache-interceptor';
+import { errorInterceptor } from '../core/interceptors/error-interceptor';
+import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';
 import { loadingInterceptor } from '../core/interceptors/loading-interceptor';
-import { routes } from './app.routes';
 import { AuthService } from '../core/services/auth-service';
+import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withViewTransitions()),
-    provideHttpClient(withInterceptors([loadingInterceptor])),
+    provideHttpClient(
+      withInterceptors([jwtInterceptor, errorInterceptor, loadingInterceptor, cacheInterceptor]),
+    ),
     provideOptimus({
       theme: {
         preset: MyPreset,
@@ -29,5 +35,6 @@ export const appConfig: ApplicationConfig = {
       const authService = inject(AuthService);
       return authService.initializeAuth();
     }),
+    MessageService,
   ],
 };

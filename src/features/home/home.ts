@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { RouterLink } from '@angular/router';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 @Component({
   imports: [ButtonModule, RouterLink],

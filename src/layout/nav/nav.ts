@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { AvatarModule } from '@openng/optimus-ui/avatar';
 import { BadgeModule } from '@openng/optimus-ui/badge';
@@ -31,7 +31,6 @@ import { ThemeService } from '../../core/services/theme-service';
   templateUrl: './nav.html',
 })
 export class Nav implements OnInit {
-  private router = inject(Router);
   protected themeService = inject(ThemeService);
   protected authService = inject(AuthService);
 
@@ -90,9 +89,7 @@ export class Nav implements OnInit {
         label: 'Sign out',
         icon: 'pi pi-sign-out',
         command: () => {
-          this.authService.logout().subscribe({
-            next: () => this.router.navigateByUrl('/sign-in'),
-          });
+          this.authService.logout();
         },
       },
     ];

@@ -2,8 +2,8 @@ import { Routes } from '@angular/router';
 import { authGuard } from '../core/guards/auth-guard';
 import { guestGuard } from '../core/guards/guest-guard';
 import { SignIn } from '../features/auth/sign-in/sign-in';
-import { SignUp } from '../features/auth/sign-up/sign-up';
 import { Home } from '../features/home/home';
+import { MemberList } from '../features/members/member-list/member-list';
 import { UiTest } from '../shared/ui-test/ui-test';
 
 export const routes: Routes = [
@@ -17,8 +17,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'members',
-        loadComponent: () =>
-          import('../features/members/member-list/member-list').then((mod) => mod.MemberList),
+        component: MemberList,
       },
       {
         path: 'members/:id',
@@ -69,8 +68,17 @@ export const routes: Routes = [
   },
   {
     path: 'sign-up',
-    component: SignUp,
+    loadComponent: () => import('../features/auth/sign-up/sign-up').then((mod) => mod.SignUp),
     runGuardsAndResolvers: 'always',
     canActivate: [guestGuard],
+  },
+  {
+    path: 'server-error',
+    loadComponent: () =>
+      import('../shared/server-error/server-error').then((mod) => mod.ServerError),
+  },
+  {
+    path: '**',
+    loadComponent: () => import('../shared/not-found/not-found').then((mod) => mod.NotFound),
   },
 ];
