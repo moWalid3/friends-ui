@@ -1,0 +1,85 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Service, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, EMPTY, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { LoginData, RegisterData, User } from '../types/auth';
+
+@Service()
+export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private apiUrl = environment.apiUrl;
+  private user = signal<User | undefined>(undefined);
+  currentUser = this.user.asReadonly();
+  interval = signal<number | undefined>(undefined);
+
+  initializeAuth() {
+    return this.refreshToken().pipe(
+      tap(() => this.startTokenRefreshInterval()),
+      catchError(() => EMPTY),
+    );
+  }
+
+  register(registerData: RegisterData) {
+    return this.http
+      .post<User>(this.apiUrl + '/auth/register', registerData, { withCredentials: true })
+      .pipe(
+        tap({
+          next: (user) => {
+            this.user.set(user);
+            this.startTokenRefreshInterval();
+          },
+        }),
+      );
+  }
+
+  login(loginData: LoginData) {
+    return this.http
+      .post<User>(this.apiUrl + '/auth/login', loginData, { withCredentials: true })
+      .pipe(
+        tap({
+          next: (user) => {
+            this.user.set(user);
+            this.startTokenRefreshInterval();
+          },
+        }),
+      );
+  }
+
+  refreshToken() {
+    return this.http
+      .post<User>(this.apiUrl + '/auth/refresh-token', {}, { withCredentials: true })
+      .pipe(
+        tap({
+          next: (user) => {
+            this.user.set(user);
+          },
+          // error: () => {
+          //   this.logout();
+          // },
+        }),
+      );
+  }
+
+  startTokenRefreshInterval() {
+    if (this.interval() === undefined) {
+      const interval = setInterval(
+        () => this.refreshToken().subscribe(),
+        environment.tokenExpirationInMinutes * 1000,
+      );
+      this.interval.set(interval);
+    }
+  }
+
+  logout() {
+    this.http.post(this.apiUrl + '/auth/logout', {}, { withCredentials: true }).subscribe();
+    this.logoutClient();
+  }
+
+  logoutClient() {
+    clearInterval(this.interval());
+    this.user.set(undefined);
+    this.router.navigateByUrl('/sign-in');
+  }
+}

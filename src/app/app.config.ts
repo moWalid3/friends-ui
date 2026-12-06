@@ -1,14 +1,29 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideRouter, withViewTransitions } from '@angular/router';
+import { MessageService } from '@openng/optimus-ui/api';
 import { provideOptimus } from '@openng/optimus-ui/config';
 
 import { MyPreset } from '../core/constants/theme-preset';
+import { cacheInterceptor } from '../core/interceptors/cache-interceptor';
+import { errorInterceptor } from '../core/interceptors/error-interceptor';
+import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';
+import { loadingInterceptor } from '../core/interceptors/loading-interceptor';
+import { AuthService } from '../core/services/auth-service';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withViewTransitions()),
+    provideHttpClient(
+      withInterceptors([jwtInterceptor, errorInterceptor, loadingInterceptor, cacheInterceptor]),
+    ),
     provideOptimus({
       theme: {
         preset: MyPreset,
@@ -16,5 +31,10 @@ export const appConfig: ApplicationConfig = {
       },
       ripple: true,
     }),
+    provideAppInitializer(() => {
+      const authService = inject(AuthService);
+      return authService.initializeAuth();
+    }),
+    MessageService,
   ],
 };

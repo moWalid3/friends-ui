@@ -1,0 +1,211 @@
+<p-card class="max-w-3xl w-full p-4 pb-0">
+  <h3 class="text-center text-2xl font-semibold mb-4">Sign up</h3>
+  <p-stepper [value]="1" [linear]="true">
+    <p-step-list>
+      <p-step [value]="1">Credentials</p-step>
+      <p-step [value]="2">Profile</p-step>
+    </p-step-list>
+
+    <div class="flex flex-col gap-1 pt-2">
+      @for (error of errors(); track $index) {
+        <p-message severity="error" icon="pi pi-times-circle" variant="simple">
+          {{ error }}
+        </p-message>
+      }
+    </div>
+
+    <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
+      <p-step-panels>
+        <p-step-panel [value]="1">
+          <ng-template #content let-activateCallback="activateCallback">
+            <div [formGroup]="signUpForm.controls.credentials" class="space-y-6 mt-3">
+              <div class="flex flex-col">
+                <label for="name">Name</label>
+                <input pInputText class="mt-2 mb-1" id="name" formControlName="name" />
+                @if (isControlInvalid('credentials', 'name', 'required')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Name is required.
+                  </p-message>
+                } @else if (isControlInvalid('credentials', 'name', 'minlength')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Name must be at least 2 characters.
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="email">Email</label>
+                <input
+                  pInputText
+                  class="mt-2 mb-1"
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                />
+                @if (isControlInvalid('credentials', 'email', 'required')) {
+                  <p-message severity="error" size="small" variant="simple"
+                    >Email is required.</p-message
+                  >
+                } @else if (isControlInvalid('credentials', 'email', 'pattern')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Please enter a valid email.
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="password">Password</label>
+                <input
+                  pInputText
+                  class="mt-2 mb-1"
+                  id="password"
+                  type="password"
+                  formControlName="password"
+                />
+                @if (isControlInvalid('credentials', 'password', 'required')) {
+                  <p-message severity="error" size="small" variant="simple"
+                    >Password is required.</p-message
+                  >
+                } @else if (isControlInvalid('credentials', 'password', 'pattern')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Password must contain at least 8 characters, including one uppercase letter, one
+                    lowercase letter, one number, and one special character (!@#$%^&*).
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="confirmPassword">Confirm password</label>
+                <input
+                  pInputText
+                  class="mt-2 mb-1"
+                  id="confirmPassword"
+                  type="password"
+                  formControlName="confirmPassword"
+                />
+                @if (isControlInvalid('credentials', 'confirmPassword', 'required')) {
+                  <p-message severity="error" size="small" variant="simple"
+                    >Confirm password is required.</p-message
+                  >
+                } @else if (
+                  isControlInvalid('credentials', 'confirmPassword', 'passwordsNotMatch')
+                ) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Password and Confirm Password do not match.
+                  </p-message>
+                }
+              </div>
+            </div>
+
+            <div class="flex pt-5 justify-end">
+              <p-button
+                type="button"
+                (click)="activateCallback(2)"
+                icon="pi pi-arrow-right"
+                iconPos="right"
+                label="Next"
+                [disabled]="signUpForm.controls.credentials.invalid"
+              />
+            </div>
+          </ng-template>
+        </p-step-panel>
+
+        <p-step-panel [value]="2">
+          <ng-template #content let-activateCallback="activateCallback">
+            <div [formGroup]="signUpForm.controls.profile" class="space-y-6 mt-3">
+              <div>
+                <div class="flex gap-4 items-center">
+                  <span>Gender:</span>
+                  <div class="flex items-center gap-2 mt-2 mb-1">
+                    <p-radiobutton formControlName="gender" inputId="male" [value]="1" />
+                    <label for="male">Male</label>
+                  </div>
+                  <div class="flex items-center gap-2 mt-2 mb-1">
+                    <p-radiobutton formControlName="gender" inputId="female" [value]="2" />
+                    <label for="female">Female</label>
+                  </div>
+                </div>
+                @if (isControlInvalid('profile', 'gender', 'required')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Gender is required.
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="dateOfBirth">Date of birth</label>
+                <p-datepicker
+                  formControlName="dateOfBirth"
+                  inputId="dateOfBirth"
+                  class="mt-2 mb-1"
+                  [maxDate]="today"
+                />
+                @if (isControlInvalid('profile', 'dateOfBirth', 'required')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Date of birth is required.
+                  </p-message>
+                } @else if (isControlInvalid('profile', 'dateOfBirth', 'futureDate')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Date of birth cannot be in the future.
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="city">City</label>
+                <input pInputText class="mt-2 mb-1" id="city" formControlName="city" />
+                @if (isControlInvalid('profile', 'city', 'required')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    City is required.
+                  </p-message>
+                } @else if (isControlInvalid('profile', 'city', 'minlength')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    City must be at least 2 characters.
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="country">Country</label>
+                <input pInputText class="mt-2 mb-1" id="country" formControlName="country" />
+                @if (isControlInvalid('profile', 'country', 'required')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Country is required.
+                  </p-message>
+                } @else if (isControlInvalid('profile', 'country', 'minlength')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Country must be at least 2 characters.
+                  </p-message>
+                }
+              </div>
+              <div class="flex flex-col">
+                <label for="description">Description</label>
+                <textarea
+                  pTextarea
+                  class="mt-2 mb-1"
+                  id="description"
+                  formControlName="description"
+                ></textarea>
+                @if (isControlInvalid('profile', 'description', 'maxlength')) {
+                  <p-message severity="error" size="small" variant="simple">
+                    Description can not exceed 500 characters.
+                  </p-message>
+                }
+              </div>
+            </div>
+
+            <div class="flex pt-5 justify-between">
+              <p-button
+                type="button"
+                (click)="activateCallback(1)"
+                label="Back"
+                severity="secondary"
+                icon="pi pi-arrow-left"
+              />
+              <p-button
+                type="submit"
+                (click)="activateCallback(2)"
+                label="Sign up"
+                [disabled]="signUpForm.invalid"
+              />
+            </div>
+          </ng-template>
+        </p-step-panel>
+      </p-step-panels>
+    </form>
+  </p-stepper>
+</p-card>
