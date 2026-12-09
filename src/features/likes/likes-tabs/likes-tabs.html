@@ -1,0 +1,29 @@
+<nav class="mb-7 flex gap-2 overflow-x-auto border-b border-surface-200 dark:border-surface-700">
+  <a
+    routerLink="sent"
+    routerLinkActive="!border-primary text-primary"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-medium transition-colors"
+  >
+    <i class="pi pi-heart mr-2"></i>
+    Liked Members
+  </a>
+
+  <a
+    routerLink="received"
+    routerLinkActive="!border-primary text-primary"
+    class="whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-medium transition-colors"
+  >
+    <i class="pi pi-heart-fill mr-2"></i>
+    Who Likes You
+  </a>
+
+  <a
+    routerLink="mutual"
+    routerLinkActive="!border-primary text-primary"
+    class="whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-medium transition-colors"
+  >
+    <i class="pi pi-users mr-2"></i>
+    Mutual Likes
+  </a>
+</nav>

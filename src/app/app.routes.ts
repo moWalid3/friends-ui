@@ -54,6 +54,11 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'likes',
+        loadChildren: () =>
+          import('../features/likes/likes.routes').then((mod) => mod.LIKES_ROUTES),
+      },
     ],
   },
   {

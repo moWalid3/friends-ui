@@ -10,10 +10,10 @@ import { LikesService } from './likes-service';
 export class MembersService {
   private likesService = inject(LikesService);
   private http = inject(HttpClient);
-  private apiUrl = environment.apiUrl;
+  private baseUrl = environment.baseUrl;
 
   getAll() {
-    return this.http.get<Member[]>(`${this.apiUrl}/members`, { observe: 'response' }).pipe(
+    return this.http.get<Member[]>(`${this.baseUrl}/members`, { observe: 'response' }).pipe(
       map((res) => {
         const totalCount = Number(res.headers.get('X-Total-Count') ?? 0);
         const totalPages = Number(res.headers.get('X-Total-Pages') ?? 0);

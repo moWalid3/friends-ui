@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from '@openng/optimus-ui/button';
 import { TagModule } from '@openng/optimus-ui/tag';
@@ -15,12 +15,34 @@ import { Member } from '../../../core/types/member';
 })
 export class MemberCard {
   member = input.required<Member>();
+  isMemberLiked = input<boolean | undefined>(undefined);
+  unliked = output<string>();
+  unlikeFailed = output<string>();
+
   protected likesService = inject(LikesService);
-  protected isLiked = computed(() => this.likesService.isMemberLiked(this.member().id));
+
+  protected isLiked = computed(() => {
+    if (this.isMemberLiked() !== undefined) {
+      return this.isMemberLiked();
+    }
+
+    return this.likesService.isMemberLiked(this.member().id);
+  });
 
   toggleLike(event: Event) {
     event.stopPropagation();
+    const memberId = this.member().id;
 
-    this.likesService.toggleLike(this.member().id).subscribe();
+    if (this.isLiked()) {
+      this.unliked.emit(memberId);
+    }
+
+    this.likesService.toggleLike(memberId).subscribe({
+      error: () => {
+        if (this.isLiked()) {
+          this.unlikeFailed.emit(memberId);
+        }
+      },
+    });
   }
 }

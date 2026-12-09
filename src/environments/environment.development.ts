@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://localhost:7025',
+  baseUrl: 'https://localhost:7025',
   tokenExpirationInMinutes: 25,
 };

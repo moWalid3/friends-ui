@@ -49,6 +49,10 @@ export class Nav implements OnInit {
         routerLink: '/members',
       },
       {
+        label: 'Likes',
+        routerLink: '/likes',
+      },
+      {
         label: 'Test',
         routerLink: '/test',
       },

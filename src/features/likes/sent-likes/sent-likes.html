@@ -1,0 +1,62 @@
+<div class="mb-5 flex items-center justify-between">
+  <div>
+    <h2 class="text-lg font-semibold">Members You've Liked</h2>
+    <p class="text-sm text-muted-color">People you've shown interest in.</p>
+  </div>
+
+  @if (!loading()) {
+    <span class="text-sm text-muted-color"> {{ totalRecords() }} members </span>
+  }
+</div>
+
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+  @if (loading()) {
+    @for (item of skeletonItems; track item) {
+      <div class="overflow-hidden rounded-2xl border border-surface-200 dark:border-surface-700">
+        <p-skeleton height="260px" styleClass="w-full rounded-none" />
+
+        <div class="space-y-3 p-4">
+          <p-skeleton width="65%" height="20px" />
+          <p-skeleton width="45%" height="14px" />
+          <p-skeleton width="100%" height="38px" />
+        </div>
+      </div>
+    }
+  } @else if (members().length > 0) {
+    @for (member of members(); track member.id) {
+      <app-member-card
+        [member]="member"
+        (unliked)="onMemberUnliked($event)"
+        (unlikeFailed)="onUnlikeFailed($event)"
+        [isMemberLiked]="member.isLiked"
+      />
+    }
+  } @else {
+    <div
+      class="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-surface-300 px-6 py-16 text-center"
+    >
+      <div class="mb-5 flex size-20 items-center justify-center rounded-full bg-primary/10">
+        <i class="pi pi-heart text-4xl text-primary"></i>
+      </div>
+      <h3 class="text-xl font-bold">No likes yet</h3>
+      <p class="mt-2 max-w-sm text-sm text-muted-color">
+        You haven't liked anyone yet. Start discovering members and show them some love!
+      </p>
+      <a routerLink="/members" class="mt-5 text-sm font-semibold text-primary hover:underline">
+        Discover Members
+      </a>
+    </div>
+  }
+</div>
+
+@if (!loading() && totalRecords() > 0) {
+  <div class="mt-10">
+    <p-paginator
+      [first]="first()"
+      [rows]="pageSize()"
+      [totalRecords]="totalRecords()"
+      [rowsPerPageOptions]="[5, 10, 25, 50]"
+      (onPageChange)="onPageChange($event)"
+    />
+  </div>
+}
