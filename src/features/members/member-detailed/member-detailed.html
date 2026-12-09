@@ -1,3 +1,28 @@
-<p>member-detailed works!</p>
+<div class="mx-auto max-w-6xl px-4 py-6">
+  <!-- Profile header -->
+  <div class="sticky top-0 z-20 mb-6">
+    <app-member-profile-header
+      [member]="member()"
+      [activeTab]="activeTab()"
+      (tabChange)="activeTab.set($event)"
+      (likedChange)="onLikeChange($event)"
+    />
+  </div>
 
-<router-outlet />
+  <!-- Dynamic content -->
+  <div class="min-h-96">
+    @switch (activeTab()) {
+      @case ('profile') {
+        <app-member-profile [member]="member()" />
+      }
+
+      @case ('photos') {
+        <app-member-photos [photos]="member().photos" />
+      }
+
+      @case ('messages') {
+        <app-member-messages [memberId]="member().id" />
+      }
+    }
+  </div>
+</div>

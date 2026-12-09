@@ -1,1 +1,55 @@
-<p>member-profile works!</p>
+<div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+  <!-- About -->
+  <div class="rounded-2xl border border-surface-200 p-5 md:col-span-2 dark:border-surface-700">
+    <h2 class="mb-4 text-xl font-bold">About me</h2>
+
+    <p class="leading-7 text-surface-600 dark:text-surface-300">
+      {{ member().description }}
+    </p>
+
+    <div class="mt-7">
+      <h3 class="mb-4 font-semibold">My interests</h3>
+
+      <div class="flex flex-wrap gap-2">
+        @for (interest of member().interests; track interest) {
+          <p-tag [value]="interest" severity="secondary" />
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Information -->
+  <div class="rounded-2xl border border-surface-200 p-5 dark:border-surface-700">
+    <h2 class="mb-5 text-xl font-bold">Information</h2>
+
+    <div class="space-y-5">
+      <div>
+        <p class="text-xs text-surface-500">Member since</p>
+        <p class="mt-1 font-medium">
+          {{ member().memberSince }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs text-surface-500">Last active</p>
+        <p class="mt-1 font-medium">
+          {{ member().lastActive }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs text-surface-500">Country</p>
+        <p class="mt-1 font-medium">
+          {{ member().country }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs text-surface-500">City</p>
+        <p class="mt-1 font-medium">
+          {{ member().city }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

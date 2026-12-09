@@ -4,9 +4,11 @@ import { Router } from '@angular/router';
 import { catchError, EMPTY, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginData, RegisterData, User } from '../types/auth';
+import { LikesService } from './likes-service';
 
 @Service()
 export class AuthService {
+  private likesService = inject(LikesService);
   private http = inject(HttpClient);
   private router = inject(Router);
   private apiUrl = environment.apiUrl;
@@ -66,8 +68,9 @@ export class AuthService {
     if (this.interval() === undefined) {
       const interval = setInterval(
         () => this.refreshToken().subscribe(),
-        environment.tokenExpirationInMinutes * 1000,
+        environment.tokenExpirationInMinutes * 60 * 1000,
       );
+
       this.interval.set(interval);
     }
   }
@@ -81,5 +84,6 @@ export class AuthService {
     clearInterval(this.interval());
     this.user.set(undefined);
     this.router.navigateByUrl('/sign-in');
+    this.likesService.clearLikedMemberIds();
   }
 }
