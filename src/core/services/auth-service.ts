@@ -11,7 +11,7 @@ export class AuthService {
   private likesService = inject(LikesService);
   private http = inject(HttpClient);
   private router = inject(Router);
-  private apiUrl = environment.apiUrl;
+  private baseUrl = environment.baseUrl;
   private user = signal<User | undefined>(undefined);
   currentUser = this.user.asReadonly();
   interval = signal<number | undefined>(undefined);
@@ -25,7 +25,7 @@ export class AuthService {
 
   register(registerData: RegisterData) {
     return this.http
-      .post<User>(this.apiUrl + '/auth/register', registerData, { withCredentials: true })
+      .post<User>(this.baseUrl + '/auth/register', registerData, { withCredentials: true })
       .pipe(
         tap({
           next: (user) => {
@@ -38,7 +38,7 @@ export class AuthService {
 
   login(loginData: LoginData) {
     return this.http
-      .post<User>(this.apiUrl + '/auth/login', loginData, { withCredentials: true })
+      .post<User>(this.baseUrl + '/auth/login', loginData, { withCredentials: true })
       .pipe(
         tap({
           next: (user) => {
@@ -51,7 +51,7 @@ export class AuthService {
 
   refreshToken() {
     return this.http
-      .post<User>(this.apiUrl + '/auth/refresh-token', {}, { withCredentials: true })
+      .post<User>(this.baseUrl + '/auth/refresh-token', {}, { withCredentials: true })
       .pipe(
         tap({
           next: (user) => {
@@ -76,7 +76,7 @@ export class AuthService {
   }
 
   logout() {
-    this.http.post(this.apiUrl + '/auth/logout', {}, { withCredentials: true }).subscribe();
+    this.http.post(this.baseUrl + '/auth/logout', {}, { withCredentials: true }).subscribe();
     this.logoutClient();
   }
 
