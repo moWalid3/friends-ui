@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   imports: [],
@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './member-photos.css',
   templateUrl: './member-photos.html',
 })
-export class MemberPhotos {}
+export class MemberPhotos {
+  photos = input<any>();
+}
