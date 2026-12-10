@@ -33,31 +33,22 @@ export enum SortDirection {
 export interface MemberDetails {
   id: string;
   name: string;
-  age: number;
-
   city: string;
   country: string;
-
-  photoUrl: string;
-
-  isOnline: boolean;
-  isLiked: boolean;
-
-  description: string;
-
-  memberSince: string;
+  imageUrl?: string;
+  description?: string;
+  dateOfBirth: string;
+  gender: Gender;
+  created: string;
   lastActive: string;
-
-  interests: string[];
-
-  photos: MemberPhoto[];
+  isLiked: boolean;
 }
 
-export interface MemberPhoto {
-  id: string;
-  url: string;
-  caption?: string;
-}
+// export interface MemberPhoto {
+//   id: string;
+//   url: string;
+//   caption?: string;
+// }
 
 // export interface MemberMessage {
 //   id: string;

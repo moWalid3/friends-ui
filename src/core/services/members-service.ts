@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { map, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Member, MembersQuery } from '../types/member';
+import { Member, MemberDetails, MembersQuery } from '../types/member';
 import { PagedResult } from '../types/paged-result';
 import { LikesService } from './likes-service';
 
@@ -11,6 +11,8 @@ export class MembersService {
   private likesService = inject(LikesService);
   private http = inject(HttpClient);
   private baseUrl = environment.baseUrl;
+  private _member = signal<MemberDetails | undefined>(undefined);
+  member = this._member.asReadonly();
 
   getAll(query: MembersQuery) {
     let params = new HttpParams()
@@ -56,6 +58,20 @@ export class MembersService {
             }, [] as string[]);
 
             this.likesService.setLikedMemberIds(likedMemberIds);
+          }
+        },
+      }),
+    );
+  }
+
+  getById(id: string) {
+    return this.http.get<MemberDetails>(`${this.baseUrl}/members/${id}`).pipe(
+      tap({
+        next: (member) => {
+          this._member.set(member);
+
+          if (member.isLiked && !this.likesService.isMemberLiked(member.id)) {
+            this.likesService.setLikedMemberIds([...this.likesService.likedMemberIds(), member.id]);
           }
         },
       }),

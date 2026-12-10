@@ -1,41 +1,52 @@
-import { Component, input, output } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Button } from '@openng/optimus-ui/button';
-import { MemberDetails } from '../../../core/types/member';
+
+import { AgePipe } from '../../../core/pipes/age-pipe';
+import { LikesService } from '../../../core/services/likes-service';
+import { MembersService } from '../../../core/services/members-service';
 
 @Component({
-  imports: [Button],
+  imports: [Button, AgePipe, RouterLink, RouterLinkActive],
   selector: 'app-member-profile-header',
   styleUrl: './member-profile-header.css',
   templateUrl: './member-profile-header.html',
 })
 export class MemberProfileHeader {
-  member = input.required<MemberDetails>();
+  private destroyRef = inject(DestroyRef);
+  protected membersService = inject(MembersService);
+  protected likesService = inject(LikesService);
+  id = input.required<string>();
 
-  activeTab = input.required<'profile' | 'photos' | 'messages'>();
+  isLiked = signal<boolean>(false);
 
-  tabChange = output<'profile' | 'photos' | 'messages'>();
-
-  likedChange = output<boolean>();
+  constructor() {
+    effect(() => {
+      this.isLiked.set(this.likesService.isMemberLiked(this.id()));
+    });
+  }
 
   tabs = [
     {
       label: 'Profile',
-      value: 'profile',
+      routerLink: 'profile',
       icon: 'pi pi-user',
     },
     {
       label: 'Photos',
-      value: 'photos',
+      routerLink: 'photos',
       icon: 'pi pi-images',
     },
     {
       label: 'Messages',
-      value: 'messages',
+      routerLink: 'messages',
       icon: 'pi pi-comments',
     },
-  ] as const;
+  ];
 
-  toggleLike(): void {
-    this.likedChange.emit(!this.member().isLiked);
+  toggleLike() {
+    const subscription = this.likesService.toggleLike(this.id()).subscribe();
+
+    this.destroyRef.onDestroy(() => subscription.unsubscribe());
   }
 }
