@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Member } from '../types/member';
+import { Member, MembersQuery } from '../types/member';
 import { PagedResult } from '../types/paged-result';
 import { LikesService } from './likes-service';
 
@@ -12,8 +12,27 @@ export class MembersService {
   private http = inject(HttpClient);
   private baseUrl = environment.baseUrl;
 
-  getAll() {
-    return this.http.get<Member[]>(`${this.baseUrl}/members`, { observe: 'response' }).pipe(
+  getAll(query: MembersQuery) {
+    let params = new HttpParams()
+      .set('pageSize', query.pageSize)
+      .set('pageNumber', query.pageNumber)
+      .set('minAge', query.minAge)
+      .set('maxAge', query.maxAge)
+      .set('sortDirection', query.sortDirection);
+
+    if (query.gender !== undefined) {
+      params = params.set('gender', query.gender);
+    }
+
+    if (query.sortBy !== undefined) {
+      params = params.set('sortBy', query.sortBy);
+    }
+
+    if (query.search?.trim()) {
+      params = params.set('search', query.search.trim());
+    }
+
+    return this.http.get<Member[]>(`${this.baseUrl}/members`, { observe: 'response', params }).pipe(
       map((res) => {
         const totalCount = Number(res.headers.get('X-Total-Count') ?? 0);
         const totalPages = Number(res.headers.get('X-Total-Pages') ?? 0);

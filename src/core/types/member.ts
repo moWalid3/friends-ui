@@ -1,3 +1,5 @@
+import { Gender } from './auth';
+
 export interface Member {
   id: string;
   name: string;
@@ -7,16 +9,25 @@ export interface Member {
   isLiked: boolean;
 }
 
-export interface MembersResponse {
-  items: Member[];
-  totalRecords: number;
+export interface MembersQuery {
+  pageSize: number;
+  pageNumber: number;
+  gender?: Gender;
+  minAge: number;
+  maxAge: number;
+  sortBy?: MemberSortBy;
+  sortDirection: SortDirection;
+  search?: string;
 }
 
-export interface MembersQuery {
-  search: string;
-  filter: string;
-  first: number;
-  rows: number;
+export enum MemberSortBy {
+  Created,
+  LastActive,
+}
+
+export enum SortDirection {
+  Asc,
+  Desc,
 }
 
 export interface MemberDetails {
@@ -48,9 +59,9 @@ export interface MemberPhoto {
   caption?: string;
 }
 
-export interface MemberMessage {
-  id: string;
-  content: string;
-  isMine: boolean;
-  createdAt: string;
-}
+// export interface MemberMessage {
+//   id: string;
+//   content: string;
+//   isMine: boolean;
+//   createdAt: string;
+// }
