@@ -5,6 +5,7 @@ import { Button } from '@openng/optimus-ui/button';
 import { AgePipe } from '../../../core/pipes/age-pipe';
 import { LikesService } from '../../../core/services/likes-service';
 import { MembersService } from '../../../core/services/members-service';
+import { PresenceService } from '../../../core/services/presence-service';
 
 @Component({
   imports: [Button, AgePipe, RouterLink, RouterLinkActive],
@@ -16,6 +17,7 @@ export class MemberProfileHeader {
   private destroyRef = inject(DestroyRef);
   protected membersService = inject(MembersService);
   protected likesService = inject(LikesService);
+  protected presenceService = inject(PresenceService);
   id = input.required<string>();
 
   isLiked = signal<boolean>(false);

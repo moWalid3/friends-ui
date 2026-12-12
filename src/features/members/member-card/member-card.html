@@ -9,15 +9,22 @@
       class="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105"
     />
 
-    <!-- Online indicator -->
-    <!-- @if (true || member().isOnline) {
+    <span
+      class="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium shadow"
+      [class.text-emerald-700]="presenceService.isOnline(member().id)"
+      [class.text-surface-600]="!presenceService.isOnline(member().id)"
+      [attr.aria-label]="
+        member().name + ' is ' + (presenceService.isOnline(member().id) ? 'online' : 'offline')
+      "
+    >
       <span
-        class="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-green-600 shadow"
-      >
-        <span class="size-2 rounded-full bg-green-500"></span>
-        Online
-      </span>
-    } -->
+        class="size-2 rounded-full"
+        [class.bg-emerald-500]="presenceService.isOnline(member().id)"
+        [class.bg-surface-400]="!presenceService.isOnline(member().id)"
+        aria-hidden="true"
+      ></span>
+      {{ presenceService.isOnline(member().id) ? 'Online' : 'Offline' }}
+    </span>
 
     <p-button
       [icon]="isLiked() ? 'pi pi-heart-fill' : 'pi pi-heart'"

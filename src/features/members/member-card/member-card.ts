@@ -5,6 +5,7 @@ import { TagModule } from '@openng/optimus-ui/tag';
 
 import { AgePipe } from '../../../core/pipes/age-pipe';
 import { LikesService } from '../../../core/services/likes-service';
+import { PresenceService } from '../../../core/services/presence-service';
 import { Member } from '../../../core/types/member';
 
 @Component({
@@ -20,6 +21,7 @@ export class MemberCard {
   unlikeFailed = output<string>();
 
   protected likesService = inject(LikesService);
+  protected presenceService = inject(PresenceService);
 
   protected isLiked = computed(() => {
     if (this.isMemberLiked() !== undefined) {
