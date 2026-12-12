@@ -1,58 +1,154 @@
-<div class="overflow-hidden rounded-2xl border border-surface-200 dark:border-surface-700">
-  <!-- Chat header -->
-  <div class="flex items-center gap-3 border-b border-surface-200 p-4 dark:border-surface-700">
-    <div class="flex size-11 items-center justify-center rounded-full bg-primary/10">
-      <i class="pi pi-user text-primary"></i>
-    </div>
-
-    <div>
-      <h3 class="font-semibold">Conversation</h3>
-      <p class="text-xs text-surface-500">Your private conversation</p>
-    </div>
-  </div>
-
-  <!-- Messages -->
-  <div class="flex h-[450px] flex-col gap-4 overflow-y-auto bg-surface-50 p-4 dark:bg-surface-950">
-    @for (message of messages(); track message.id) {
+<section
+  class="flex h-full min-h-[34rem] flex-col overflow-hidden rounded-lg border border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-900"
+>
+  <header
+    class="flex items-center gap-3 border-b border-surface-200 px-4 py-3 dark:border-surface-700"
+  >
+    <a
+      routerLink="/messages"
+      class="grid size-9 place-items-center rounded-md text-surface-600 hover:bg-surface-100 focus-visible:outline-2 focus-visible:outline-primary md:hidden"
+      aria-label="Back to conversations"
+      ><i class="pi pi-arrow-left" aria-hidden="true"></i
+    ></a>
+    @if (memberImageUrl()) {
+      <img
+        [src]="memberImageUrl()"
+        [alt]="memberName()"
+        class="size-10 rounded-full object-cover"
+      />
+    } @else {
       <div
-        class="flex"
-        [class.justify-end]="message.isMine"
-        [class.justify-start]="!message.isMine"
+        class="grid size-10 place-items-center rounded-full bg-primary/10 text-primary"
+        aria-hidden="true"
       >
-        <div
-          class="max-w-[80%] rounded-2xl px-4 py-3"
-          [class.bg-primary]="message.isMine"
-          [class.text-white]="message.isMine"
-          [class.bg-surface-0]="!message.isMine"
-          [class.dark:bg-surface-800]="!message.isMine"
-        >
-          <p class="text-sm">
-            {{ message.content }}
-          </p>
-
-          <p class="mt-2 text-right text-xs opacity-70">
-            {{ message.createdAt }}
-          </p>
-        </div>
+        <i class="pi pi-user"></i>
       </div>
     }
+    <div class="min-w-0 flex-1">
+      <h2 class="truncate font-semibold">{{ memberName() }}</h2>
+      <p class="flex items-center gap-1.5 text-xs text-surface-500">
+        <span
+          class="size-2 rounded-full"
+          [class.bg-emerald-500]="presence.isOnline(memberId())"
+          [class.bg-surface-400]="!presence.isOnline(memberId())"
+        ></span
+        >{{ presence.isOnline(memberId()) ? 'Online' : 'Offline' }}
+        @if (messaging.chatStatus() === 'reconnecting') {
+          <span>· Reconnecting</span>
+        }
+      </p>
+    </div>
+    @if (messaging.connectionError()) {
+      <button type="button" class="text-sm text-primary underline" (click)="messaging.reconnect()">
+        Reconnect
+      </button>
+    }
+  </header>
+
+  <div
+    class="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface-50 px-3 py-4 dark:bg-surface-950 sm:px-5"
+    aria-live="polite"
+    aria-label="Messages"
+  >
+    <div class="flex flex-col gap-3">
+      @if (loadingOlder()) {
+        <p class="text-center text-sm text-surface-500">Loading older messages…</p>
+      }
+      @if (!loading() && messages.length === 0) {
+        <p class="my-auto py-16 text-center text-sm text-surface-500">
+          No messages yet. Start the conversation.
+        </p>
+      }
+      @for (message of messages; track message.id) {
+        <article
+          class="flex"
+          [class.justify-end]="isMine(message)"
+          [class.justify-start]="!isMine(message)"
+        >
+          <div
+            class="max-w-[85%] rounded-lg px-3.5 py-2.5 sm:max-w-[75%]"
+            [class.bg-primary]="isMine(message)"
+            [class.text-white]="isMine(message)"
+            [class.bg-surface-0]="!isMine(message)"
+            [class.dark:bg-surface-800]="!isMine(message)"
+          >
+            <p class="whitespace-pre-wrap break-words text-sm">{{ message.content }}</p>
+            <p class="mt-1.5 flex items-center justify-end gap-1.5 text-[0.7rem] opacity-75">
+              <time [attr.datetime]="message.messageSent">{{
+                message.messageSent | date: 'shortTime'
+              }}</time>
+              @if (isMine(message) && message.dateRead) {
+                <span>· Read</span>
+              }
+            </p>
+          </div>
+        </article>
+      }
+      @if (totalPages() > pageNumber()) {
+        <button
+          type="button"
+          class="mx-auto rounded-md px-3 py-2 text-sm text-primary hover:bg-surface-100 disabled:opacity-50"
+          [disabled]="loadingOlder()"
+          (click)="loadOlder()"
+        >
+          Load older messages
+        </button>
+      }
+      @if (loading()) {
+        <p class="my-auto py-16 text-center text-sm text-surface-500">Loading conversation…</p>
+      }
+    </div>
   </div>
 
-  <!-- Message input -->
-  <div class="flex items-center gap-2 border-t border-surface-200 p-3 dark:border-surface-700">
-    <input
-      pInputText
-      class="flex-1"
-      placeholder="Write a message..."
-      [(ngModel)]="newMessage"
-      (keydown.enter)="sendMessage()"
-    />
-
-    <p-button
-      icon="pi pi-send"
-      [disabled]="!newMessage.trim()"
-      (onClick)="sendMessage()"
-      ariaLabel="Send message"
-    />
-  </div>
-</div>
+  @if (error()) {
+    <div role="alert" class="border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
+      {{ error() }}
+    </div>
+  }
+  @if (sendError()) {
+    <div role="alert" class="border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
+      {{ sendError() }}
+    </div>
+  }
+  @if (messaging.readError()) {
+    <div role="alert" class="border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
+      {{ messaging.readError() }}
+    </div>
+  }
+  @if (messaging.chatStatus() === 'reconnecting') {
+    <p role="status" class="border-t border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+      Connection interrupted. Reconnecting…
+    </p>
+  }
+  <form
+    class="border-t border-surface-200 p-3 dark:border-surface-700"
+    (submit)="$event.preventDefault(); sendMessage()"
+  >
+    <label class="sr-only" for="message-composer">Write a message</label>
+    <div class="flex items-end gap-2">
+      <textarea
+        id="message-composer"
+        class="min-h-11 max-h-36 min-w-0 flex-1 resize-y rounded-md border border-surface-300 bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-surface-600 dark:bg-surface-900"
+        placeholder="Write a message…"
+        rows="1"
+        maxlength="2000"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event); sendError.set(null)"
+        (keydown)="onComposerKeydown($event)"
+        name="message"
+        aria-describedby="message-count"
+      ></textarea>
+      <button
+        type="submit"
+        class="grid size-11 shrink-0 place-items-center rounded-md bg-primary text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="!draft().trim() || draft().trim().length > 2000 || sending()"
+        [attr.aria-label]="sending() ? 'Sending message' : 'Send message'"
+      >
+        <i class="pi pi-send" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p id="message-count" class="mt-1 text-right text-xs text-surface-500">
+      {{ draft().length }}/2000
+    </p>
+  </form>
+</section>

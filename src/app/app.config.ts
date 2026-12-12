@@ -15,6 +15,8 @@ import { errorInterceptor } from '../core/interceptors/error-interceptor';
 import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';
 import { loadingInterceptor } from '../core/interceptors/loading-interceptor';
 import { AuthService } from '../core/services/auth-service';
+import { MessagingService } from '../core/services/messaging-service';
+import { PresenceService } from '../core/services/presence-service';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -32,6 +34,8 @@ export const appConfig: ApplicationConfig = {
       ripple: true,
     }),
     provideAppInitializer(() => {
+      inject(MessagingService);
+      inject(PresenceService);
       const authService = inject(AuthService);
       return authService.initializeAuth();
     }),

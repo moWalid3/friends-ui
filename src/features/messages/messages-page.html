@@ -1,0 +1,160 @@
+<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 lg:px-8">
+  <header class="mb-5 flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-normal">Messages</h1>
+      <p class="mt-1 text-sm text-surface-500">Your conversations</p>
+    </div>
+    <p-button
+      severity="secondary"
+      outlined
+      icon="pi pi-refresh"
+      pTooltip="Refresh conversations"
+      tooltipPosition="bottom"
+      showDelay="300"
+      tooltipStyleClass="text-sm"
+      aria-label="Refresh conversations"
+      (onClick)="refresh()"
+    />
+  </header>
+
+  @if (messaging.connectionError()) {
+    <div
+      role="status"
+      class="mb-4 flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+    >
+      <span>{{ messaging.connectionError() }}</span><button
+        type="button"
+        class="font-semibold underline"
+        (click)="messaging.reconnect()"
+      >
+        Reconnect
+      </button>
+    </div>
+  }
+  @if (messaging.conversationsError()) {
+    <div
+      role="alert"
+      class="mb-4 flex items-center justify-between gap-3 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
+    >
+      <span>{{ messaging.conversationsError() }}</span><button
+        type="button"
+        class="font-semibold underline"
+        (click)="refresh()"
+      >
+        Retry
+      </button>
+    </div>
+  }
+  @if (messaging.chatStatus() === 'reconnecting' || presence.status() === 'reconnecting') {
+    <p
+      role="status"
+      class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+    >
+      Live connection interrupted. Reconnecting…
+    </p>
+  }
+
+  <div class="grid min-h-[34rem] gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
+    <aside
+      class="overflow-hidden rounded-lg border border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-900 lg:block"
+      [class.hidden]="!!messaging.activeConversationId()"
+      aria-label="Conversations"
+    >
+      @if (messaging.conversationsLoading()) {
+        <p role="status" class="px-4 py-8 text-center text-sm text-surface-500">
+          Loading conversations…
+        </p>
+      } @else if (messaging.conversationsError()) {
+        <div class="px-5 py-10 text-center">
+          <p class="text-sm text-red-800">Conversations could not be loaded.</p>
+          <button
+            type="button"
+            class="mt-3 text-sm font-medium text-primary underline"
+            (click)="refresh()"
+          >
+            Try again
+          </button>
+        </div>
+      } @else if (messaging.conversations().length === 0) {
+        <div class="px-5 py-12 text-center">
+          <i class="pi pi-comments mb-3 text-2xl text-surface-400" aria-hidden="true"></i>
+          <p class="font-medium">No conversations yet</p>
+          <p class="mt-1 text-sm text-surface-500">Visit a member profile to start a chat.</p>
+          <a
+            routerLink="/members"
+            class="mt-4 inline-block text-sm font-medium text-primary underline"
+            >Browse members</a
+          >
+        </div>
+      } @else {
+        <ul class="divide-y divide-surface-200 dark:divide-surface-700">
+          @for (conversation of messaging.conversations(); track conversation.memberId) {
+            <li>
+              <a
+                [routerLink]="['/messages', conversation.memberId]"
+                class="flex min-h-[4.75rem] items-center gap-3 px-3 py-3 hover:bg-surface-100 focus-visible:outline-2 focus-visible:outline-primary dark:hover:bg-surface-800"
+                routerLinkActive="bg-surface-100 dark:bg-surface-800"
+              >
+                <div class="relative shrink-0">
+                  @if (conversation.memberImageUrl) {
+                    <img
+                      [src]="conversation.memberImageUrl"
+                      [alt]="conversation.memberName"
+                      class="size-11 rounded-full object-cover"
+                    />
+                  } @else {
+                    <div
+                      class="grid size-11 place-items-center rounded-full bg-primary/10 text-primary"
+                      aria-hidden="true"
+                    >
+                      <i class="pi pi-user"></i>
+                    </div>
+                  }
+                  <span
+                    class="absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface-0 dark:border-surface-900"
+                    [class.bg-emerald-500]="presence.isOnline(conversation.memberId)"
+                    [class.bg-surface-400]="!presence.isOnline(conversation.memberId)"
+                    [attr.aria-label]="
+                      presence.isOnline(conversation.memberId) ? 'Online' : 'Offline'
+                    "
+                  ></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="truncate text-sm font-semibold">{{
+                      conversation.memberName
+                    }}</span><time
+                      class="shrink-0 text-xs text-surface-500"
+                      [attr.datetime]="conversation.lastMessage.messageSent"
+                      >{{ conversation.lastMessage.messageSent | date: 'short' }}</time
+                    >
+                  </div>
+                  <p class="mt-1 truncate text-sm text-surface-500">
+                    {{ conversation.lastMessage.content }}
+                  </p>
+                </div>
+                @if (conversation.unreadCount > 0) {
+                  <span
+                    class="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-white"
+                    [attr.aria-label]="conversation.unreadCount + ' unread messages'"
+                    >{{ conversation.unreadCount }}</span
+                  >
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+    <section class="min-w-0">
+      <router-outlet />
+      @if (!messaging.activeConversationId()) {
+        <div
+          class="hidden h-full min-h-[34rem] place-items-center rounded-lg border border-dashed border-surface-300 bg-surface-50 text-center text-sm text-surface-500 dark:border-surface-700 dark:bg-surface-950 lg:grid"
+        >
+          Select a conversation to view messages.
+        </div>
+      }
+    </section>
+  </div>
+</main>

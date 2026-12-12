@@ -19,6 +19,20 @@ export const routes: Routes = [
         component: MemberList,
       },
       {
+        path: 'messages',
+        loadComponent: () =>
+          import('../features/messages/messages-page').then((mod) => mod.MessagesPage),
+        children: [
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('../features/members/member-messages/member-messages').then(
+                (mod) => mod.MemberMessages,
+              ),
+          },
+        ],
+      },
+      {
         path: 'profile',
         loadComponent: () =>
           import('../features/profile/profile-layout/profile-layout').then(
