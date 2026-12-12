@@ -43,16 +43,3 @@ export interface MemberDetails {
   lastActive: string;
   isLiked: boolean;
 }
-
-// export interface MemberPhoto {
-//   id: string;
-//   url: string;
-//   caption?: string;
-// }
-
-// export interface MemberMessage {
-//   id: string;
-//   content: string;
-//   isMine: boolean;
-//   createdAt: string;
-// }
