@@ -4,7 +4,6 @@ import { guestGuard } from '../core/guards/guest-guard';
 import { SignIn } from '../features/auth/sign-in/sign-in';
 import { Home } from '../features/home/home';
 import { MemberList } from '../features/members/member-list/member-list';
-import { UiTest } from '../shared/ui-test/ui-test';
 
 export const routes: Routes = [
   {
@@ -88,10 +87,6 @@ export const routes: Routes = [
           import('../features/likes/likes.routes').then((mod) => mod.LIKES_ROUTES),
       },
     ],
-  },
-  {
-    path: 'test',
-    component: UiTest,
   },
   {
     path: 'sign-in',
