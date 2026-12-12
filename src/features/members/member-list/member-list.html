@@ -7,13 +7,29 @@
 
   <!-- Search and filters -->
   <div class="mb-5 flex flex-col gap-3 sm:flex-row">
-    <input
-      pInputText
-      [ngModel]="search()"
-      (ngModelChange)="onSearchChange($event)"
-      placeholder="Search by name or city..."
-      class="w-full sm:flex-1"
-    />
+    <div class="relative w-full flex-1">
+      <input
+        pInputText
+        [ngModel]="search()"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Search by name or city..."
+        class="w-full pr-10"
+        aria-label="Search members by name or city"
+      />
+      @if (search()) {
+        <p-button
+          type="button"
+          icon="pi pi-times"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          styleClass="!absolute right-1 top-1/2 -translate-y-1/2"
+          aria-label="Clear search"
+          title="Clear search"
+          (onClick)="clearSearch()"
+        />
+      }
+    </div>
 
     <p-button
       label="Filters"
@@ -24,17 +40,18 @@
     />
   </div>
 
-  <!-- Quick filters -->
-  <div class="mb-7 flex flex-wrap gap-2">
-    @for (filter of quickFilters; track filter.value) {
-      <p-button
-        [label]="filter.label"
-        [severity]="activeQuickFilter() === filter.value ? 'primary' : 'secondary'"
-        [outlined]="activeQuickFilter() !== filter.value"
-        (onClick)="onQuickFilterChange(filter.value)"
-      />
-    }
-  </div>
+  @if (appliedFilterDescriptions().length > 0) {
+    <div
+      class="mb-7 flex min-w-0 items-start gap-2 rounded border-l-2 border-primary/60 bg-surface-50 px-3 py-2 text-sm text-muted-color dark:bg-surface-900/30"
+      aria-live="polite"
+    >
+      <i class="pi pi-filter mt-0.5 shrink-0 text-primary" aria-hidden="true"></i>
+      <p class="min-w-0 wrap-break-word">
+        <span class="font-semibold text-color">Applied:</span>
+        {{ appliedFilterDescriptions().join(' · ') }}
+      </p>
+    </div>
+  }
 
   <!-- Results header -->
   <div class="mb-5 flex items-center justify-between">
@@ -113,52 +130,77 @@
   }
 </section>
 
-<!-- Advanced filter -->
-<!-- 
-
 <p-drawer
-  [(visible)]="filtersVisible"
+  [visible]="filtersVisible()"
+  (visibleChange)="filtersVisible.set($event)"
   position="right"
   header="Find your people"
   [style]="{ width: 'min(400px, 100vw)' }"
 >
-
   <div class="flex flex-col gap-6">
-
-    <div>
-      <label class="mb-2 block font-semibold">City</label>
-      <p-select
-        [options]="cities"
-        optionLabel="name"
-        optionValue="value"
-        [(ngModel)]="selectedCity"
-        placeholder="Choose a city"
-        class="w-full"
-        showClear
-      />
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="minAge" class="mb-2 block font-semibold">Minimum age</label>
+        <p-inputnumber
+          inputId="minAge"
+          [ngModel]="minAge()"
+          (ngModelChange)="minAge.set($event ?? 18)"
+          [min]="18"
+          [max]="maxAge()"
+          [showButtons]="true"
+          class="w-full"
+        />
+      </div>
+      <div>
+        <label for="maxAge" class="mb-2 block font-semibold">Maximum age</label>
+        <p-inputnumber
+          inputId="maxAge"
+          [ngModel]="maxAge()"
+          (ngModelChange)="maxAge.set($event ?? 99)"
+          [min]="minAge()"
+          [max]="99"
+          [showButtons]="true"
+          class="w-full"
+        />
+      </div>
     </div>
 
     <div>
       <label class="mb-2 block font-semibold">Gender</label>
       <p-select
-        [options]="genders"
+        [options]="genderOptions"
         optionLabel="label"
         optionValue="value"
-        [(ngModel)]="selectedGender"
-        placeholder="Any gender"
+        [ngModel]="selectedGender()"
+        (ngModelChange)="selectedGender.set($event ?? undefined)"
+        placeholder="All genders"
         class="w-full"
         showClear
       />
     </div>
 
     <div>
-      <label class="mb-2 block font-semibold">Interests</label>
-      <p-multiselect
-        [options]="interests"
-        [(ngModel)]="selectedInterests"
+      <label class="mb-2 block font-semibold">Sort by</label>
+      <p-select
+        [options]="sortByOptions"
         optionLabel="label"
         optionValue="value"
-        placeholder="Select interests"
+        [ngModel]="selectedSortBy()"
+        (ngModelChange)="selectedSortBy.set($event ?? undefined)"
+        placeholder="No preference"
+        class="w-full"
+        showClear
+      />
+    </div>
+
+    <div>
+      <label class="mb-2 block font-semibold">Sort direction</label>
+      <p-select
+        [options]="sortDirectionOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="sortDirection()"
+        (ngModelChange)="sortDirection.set($event)"
         class="w-full"
       />
     </div>
@@ -172,14 +214,7 @@
         (onClick)="resetAdvancedFilters()"
       />
 
-      <p-button
-        label="Apply filters"
-        styleClass="flex-1"
-        (onClick)="applyAdvancedFilters()"
-      />
+      <p-button label="Apply filters" styleClass="flex-1" (onClick)="applyAdvancedFilters()" />
     </div>
-
   </div>
-
 </p-drawer>
- -->

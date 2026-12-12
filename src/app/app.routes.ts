@@ -4,7 +4,6 @@ import { guestGuard } from '../core/guards/guest-guard';
 import { SignIn } from '../features/auth/sign-in/sign-in';
 import { Home } from '../features/home/home';
 import { MemberList } from '../features/members/member-list/member-list';
-import { UiTest } from '../shared/ui-test/ui-test';
 
 export const routes: Routes = [
   {
@@ -18,6 +17,34 @@ export const routes: Routes = [
       {
         path: 'members',
         component: MemberList,
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('../features/profile/profile-layout/profile-layout').then(
+            (mod) => mod.ProfileLayout,
+          ),
+        children: [
+          {
+            path: '',
+            redirectTo: 'edit',
+            pathMatch: 'full',
+          },
+          {
+            path: 'edit',
+            loadComponent: () =>
+              import('../features/profile/profile-edit/profile-edit').then(
+                (mod) => mod.ProfileEdit,
+              ),
+          },
+          {
+            path: 'photos',
+            loadComponent: () =>
+              import('../features/profile/profile-photos/profile-photos').then(
+                (mod) => mod.ProfilePhotos,
+              ),
+          },
+        ],
       },
       {
         path: 'members/:id',
@@ -60,10 +87,6 @@ export const routes: Routes = [
           import('../features/likes/likes.routes').then((mod) => mod.LIKES_ROUTES),
       },
     ],
-  },
-  {
-    path: 'test',
-    component: UiTest,
   },
   {
     path: 'sign-in',

@@ -60,6 +60,11 @@ export class LikesService {
 
           return result;
         }),
+        tap({
+          next: (result) => {
+            this._likedMemberIds.set(result.items.map((member) => member.id));
+          },
+        }),
       );
   }
 

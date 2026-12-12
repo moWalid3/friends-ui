@@ -1,4 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
+
+import { PhotosService } from '../../../core/services/photos-service';
+import { Photo } from '../../../core/types/photo';
 
 @Component({
   imports: [],
@@ -6,6 +9,16 @@ import { Component, input } from '@angular/core';
   styleUrl: './member-photos.css',
   templateUrl: './member-photos.html',
 })
-export class MemberPhotos {
-  photos = input<any>();
+export class MemberPhotos implements OnInit {
+  id = input.required<string>();
+  protected photos = signal<Photo[]>([]);
+  private photosService = inject(PhotosService);
+
+  ngOnInit() {
+    this.photosService.getMemberPhotos(this.id()).subscribe({
+      next: (photos) => {
+        this.photos.set(photos);
+      },
+    });
+  }
 }

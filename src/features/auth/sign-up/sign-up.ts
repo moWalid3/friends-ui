@@ -14,6 +14,7 @@ import {
   noFutureDateValidator,
   passwordsMatchValidator,
 } from '../../../core/helpers/costomValidators';
+import { formatDateOnly } from '../../../core/helpers/date-only';
 import { AuthService } from '../../../core/services/auth-service';
 import { Gender, RegisterData } from '../../../core/types/auth';
 
@@ -88,9 +89,7 @@ export class SignUp {
     const registerData: RegisterData = {
       ...credentials,
       ...this.signUpForm.getRawValue().profile,
-      dateOfBirth: new Date(this.signUpForm.getRawValue().profile.dateOfBirth)
-        .toISOString()
-        .split('T')[0],
+      dateOfBirth: formatDateOnly(new Date(this.signUpForm.getRawValue().profile.dateOfBirth)),
     };
 
     this.authService.register(registerData).subscribe({
