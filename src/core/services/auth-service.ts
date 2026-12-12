@@ -86,4 +86,12 @@ export class AuthService {
     this.router.navigateByUrl('/sign-in');
     this.likesService.clearLikedMemberIds();
   }
+
+  updateCurrentUserProfile(name: string, imageUrl: string | null) {
+    this.user.update((user) => (user ? { ...user, name, imageUrl } : user));
+  }
+
+  updateCurrentUserImage(imageUrl: string | null) {
+    this.user.update((user) => (user ? { ...user, imageUrl } : user));
+  }
 }

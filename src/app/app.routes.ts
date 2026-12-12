@@ -20,6 +20,34 @@ export const routes: Routes = [
         component: MemberList,
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('../features/profile/profile-layout/profile-layout').then(
+            (mod) => mod.ProfileLayout,
+          ),
+        children: [
+          {
+            path: '',
+            redirectTo: 'edit',
+            pathMatch: 'full',
+          },
+          {
+            path: 'edit',
+            loadComponent: () =>
+              import('../features/profile/profile-edit/profile-edit').then(
+                (mod) => mod.ProfileEdit,
+              ),
+          },
+          {
+            path: 'photos',
+            loadComponent: () =>
+              import('../features/profile/profile-photos/profile-photos').then(
+                (mod) => mod.ProfilePhotos,
+              ),
+          },
+        ],
+      },
+      {
         path: 'members/:id',
         loadComponent: () =>
           import('../features/members/member-detailed/member-detailed').then(

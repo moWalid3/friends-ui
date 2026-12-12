@@ -85,9 +85,9 @@ export class Nav implements OnInit {
 
     this.avatarItems = [
       {
-        label: 'Edit profile',
+        label: 'My profile',
         icon: 'pi pi-pencil',
-        routerLink: `members/${this.authService.currentUser()?.id}/profile`,
+        routerLink: '/profile',
       },
       {
         label: 'Sign out',

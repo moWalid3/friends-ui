@@ -29,16 +29,21 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
 
   const cacheKey = generateCacheKey(req.url, req.params);
 
-  if (req.method.includes('POST') && req.url.includes('/likes')) {
+  if (req.method !== 'GET' && req.url.includes('/likes')) {
     invalidateCache('/likes');
   }
 
-  if (req.method.includes('POST') && req.url.includes('/messages')) {
+  if (req.method !== 'GET' && req.url.includes('/messages')) {
     invalidateCache('/messages');
   }
 
-  if (req.method.includes('POST') && req.url.includes('/add-photo')) {
+  if (req.method !== 'GET' && req.url.includes('/photos')) {
     invalidateCache('/photos');
+    invalidateCache('/members');
+  }
+
+  if (req.method !== 'GET' && req.url.includes('/members')) {
+    invalidateCache('/members');
   }
 
   if (req.method.includes('POST') && req.url.includes('/logout')) {
@@ -61,7 +66,9 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     tap((response) => {
-      cache.set(cacheKey, { response, timestamp: Date.now() });
+      if (req.method === 'GET') {
+        cache.set(cacheKey, { response, timestamp: Date.now() });
+      }
     }),
   );
 };

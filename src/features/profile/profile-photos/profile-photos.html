@@ -1,0 +1,95 @@
+<p-confirmpopup />
+<div class="mb-6">
+  <h2 class="text-xl font-semibold">Your photos</h2>
+  <p class="mt-1 text-sm text-surface-500">Choose a main photo or manage your gallery.</p>
+</div>
+
+<div class="mb-8 border-b border-surface-200 pb-6 dark:border-surface-700">
+  <label for="photo-upload" class="mb-2 block text-sm font-medium">Add a photo</label>
+  <input
+    id="photo-upload"
+    type="file"
+    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+    (change)="onFileSelected($event)"
+    class="block w-full max-w-xl text-sm text-surface-600 file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-4 file:py-2 file:font-medium file:text-white hover:file:opacity-90 dark:text-surface-300"
+  />
+
+  @if (fileError(); as error) {
+    <p class="mt-2 text-sm text-red-600" role="alert">{{ error }}</p>
+  }
+
+  @if (previewUrl(); as preview) {
+    <div class="mt-5 flex flex-wrap items-end gap-4">
+      <img [src]="preview" alt="Selected photo preview" class="size-36 rounded-lg object-cover" />
+      <p-button
+        label="Upload photo"
+        icon="pi pi-upload"
+        (onClick)="uploadPhoto()"
+        [loading]="uploading()"
+        [disabled]="uploading()"
+      />
+    </div>
+  }
+</div>
+
+@if (photos().length) {
+  <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    @for (photo of photos(); track photo.id) {
+      <article class="overflow-hidden rounded-lg border border-surface-200 dark:border-surface-700">
+        <div class="relative aspect-square bg-surface-100 dark:bg-surface-800">
+          <img
+            [src]="photo.url"
+            alt="Your photo"
+            class="size-full object-cover"
+            [class.opacity-60]="!photo.isApproved"
+            [class.grayscale]="!photo.isApproved"
+          />
+          @if (isMainPhoto(photo)) {
+            <span
+              class="absolute left-2 top-2 rounded bg-primary px-2 py-1 text-xs font-medium text-white"
+            >
+              Main photo
+            </span>
+          } @else if (!photo.isApproved) {
+            <span
+              class="absolute left-2 top-2 rounded bg-surface-900/80 px-2 py-1 text-xs font-medium text-white"
+            >
+              Pending approval
+            </span>
+          }
+        </div>
+        <div class="flex items-center justify-between gap-2 p-2">
+          @if (photo.isApproved && !isMainPhoto(photo)) {
+            <p-button
+              label="Set as main"
+              icon="pi pi-image"
+              size="small"
+              variant="text"
+              (onClick)="setMainPhoto(photo)"
+            />
+          } @else {
+            <span class="px-2 text-xs text-surface-500">
+              {{ isMainPhoto(photo) ? 'Current main' : 'Not available' }}
+            </span>
+          }
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            variant="text"
+            size="small"
+            [ariaLabel]="'Delete photo'"
+            (onClick)="confirmDeletePhoto(photo, $event)"
+          />
+        </div>
+      </article>
+    }
+  </div>
+} @else {
+  <div
+    class="flex flex-col items-center border border-dashed border-surface-300 py-16 text-center dark:border-surface-700"
+  >
+    <i class="pi pi-images mb-3 text-3xl text-surface-400"></i>
+    <h3 class="font-semibold">No photos yet</h3>
+    <p class="mt-1 text-sm text-surface-500">Upload a photo to start your gallery.</p>
+  </div>
+}

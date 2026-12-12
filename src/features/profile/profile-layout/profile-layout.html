@@ -1,0 +1,44 @@
+<header
+  class="mb-7 flex flex-col gap-5 border-b border-surface-200 pb-6 sm:flex-row sm:items-center dark:border-surface-700"
+>
+  @if (membersService.member(); as member) {
+    <img
+      [src]="member.imageUrl || 'user.png'"
+      [alt]="member.name"
+      class="size-20 rounded-full object-cover ring-2 ring-surface-200 dark:ring-surface-700"
+    />
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-medium uppercase text-primary">Your account</p>
+      <h1 class="mt-1 truncate text-2xl font-semibold">{{ member.name }}</h1>
+      <p class="mt-1 text-sm text-surface-500">{{ member.city }}, {{ member.country }}</p>
+    </div>
+  } @else {
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-medium uppercase text-primary">Your account</p>
+      <h1 class="mt-1 text-2xl font-semibold">My profile</h1>
+    </div>
+  }
+</header>
+
+<nav
+  class="mb-6 flex gap-6 border-b border-surface-200 dark:border-surface-700"
+  aria-label="Profile sections"
+>
+  <a
+    routerLink="/profile/edit"
+    [routerLinkActiveOptions]="{ exact: true }"
+    routerLinkActive="!border-primary !text-primary"
+    class="border-b-2 border-transparent px-1 pb-3 text-sm font-medium text-surface-500"
+  >
+    <i class="pi pi-user mr-2"></i>Profile details
+  </a>
+  <a
+    routerLink="/profile/photos"
+    routerLinkActive="!border-primary !text-primary"
+    class="border-b-2 border-transparent px-1 pb-3 text-sm font-medium text-surface-500"
+  >
+    <i class="pi pi-images mr-2"></i>Photos
+  </a>
+</nav>
+
+<router-outlet />

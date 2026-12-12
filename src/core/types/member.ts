@@ -43,3 +43,12 @@ export interface MemberDetails {
   lastActive: string;
   isLiked: boolean;
 }
+
+export interface UpdateMemberData {
+  name: string;
+  city: string;
+  country: string;
+  description?: string;
+  gender: Gender;
+  dateOfBirth: string;
+}

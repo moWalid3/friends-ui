@@ -11,4 +11,18 @@ export class PhotosService {
   getMemberPhotos(memberId: string) {
     return this.http.get<Photo[]>(`${this.baseUrl}/photos/${memberId}`);
   }
+
+  uploadPhoto(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<Photo>(`${this.baseUrl}/photos`, formData);
+  }
+
+  setMainPhoto(photoId: string) {
+    return this.http.put<void>(`${this.baseUrl}/photos/${photoId}/set-main`, {});
+  }
+
+  deletePhoto(photoId: string) {
+    return this.http.delete<void>(`${this.baseUrl}/photos/${photoId}`);
+  }
 }

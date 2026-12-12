@@ -1,0 +1,104 @@
+<div class="mb-6">
+  <h2 class="text-xl font-semibold">Profile details</h2>
+  <p class="mt-1 text-sm text-surface-500">Keep your information up to date.</p>
+</div>
+
+@for (error of errors(); track $index) {
+  <p-message class="mb-3 block" severity="error" variant="simple">{{ error }}</p-message>
+}
+
+<form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="space-y-5">
+  <div class="flex flex-col">
+    <label for="profile-name">Name</label>
+    <input pInputText id="profile-name" formControlName="name" class="mt-2" />
+    @if (isInvalid('name', 'required')) {
+      <p-message severity="error" size="small" variant="simple">Name is required.</p-message>
+    } @else if (isInvalid('name', 'minlength')) {
+      <p-message severity="error" size="small" variant="simple"
+        >Name must be at least 2 characters.</p-message
+      >
+    }
+  </div>
+
+  <div>
+    <span>Gender</span>
+    <div class="mt-2 flex gap-5">
+      <div class="flex items-center gap-2">
+        <p-radiobutton formControlName="gender" inputId="profile-male" [value]="Gender.Male" />
+        <label for="profile-male">Male</label>
+      </div>
+      <div class="flex items-center gap-2">
+        <p-radiobutton formControlName="gender" inputId="profile-female" [value]="Gender.Female" />
+        <label for="profile-female">Female</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col">
+    <label for="profile-dob">Date of birth</label>
+    <p-datepicker
+      formControlName="dateOfBirth"
+      inputId="profile-dob"
+      class="mt-2"
+      [maxDate]="today"
+    />
+    @if (isInvalid('dateOfBirth', 'required')) {
+      <p-message severity="error" size="small" variant="simple"
+        >Date of birth is required.</p-message
+      >
+    } @else if (isInvalid('dateOfBirth', 'futureDate')) {
+      <p-message severity="error" size="small" variant="simple"
+        >Date of birth cannot be in the future.</p-message
+      >
+    }
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col">
+      <label for="profile-city">City</label>
+      <input pInputText id="profile-city" formControlName="city" class="mt-2" />
+      @if (isInvalid('city', 'required')) {
+        <p-message severity="error" size="small" variant="simple">City is required.</p-message>
+      } @else if (isInvalid('city', 'minlength')) {
+        <p-message severity="error" size="small" variant="simple"
+          >City must be at least 2 characters.</p-message
+        >
+      }
+    </div>
+    <div class="flex flex-col">
+      <label for="profile-country">Country</label>
+      <input pInputText id="profile-country" formControlName="country" class="mt-2" />
+      @if (isInvalid('country', 'required')) {
+        <p-message severity="error" size="small" variant="simple">Country is required.</p-message>
+      } @else if (isInvalid('country', 'minlength')) {
+        <p-message severity="error" size="small" variant="simple"
+          >Country must be at least 2 characters.</p-message
+        >
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-col">
+    <label for="profile-description">Description</label>
+    <textarea
+      pTextarea
+      id="profile-description"
+      formControlName="description"
+      rows="4"
+      class="mt-2"
+    ></textarea>
+    @if (isInvalid('description', 'maxlength')) {
+      <p-message severity="error" size="small" variant="simple"
+        >Description can not exceed 500 characters.</p-message
+      >
+    }
+  </div>
+
+  <p-button
+    type="submit"
+    label="Save changes"
+    icon="pi pi-check"
+    [loading]="saving()"
+    [disabled]="saving()"
+  />
+</form>
