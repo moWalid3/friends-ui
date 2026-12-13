@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  baseUrl: '',
+  baseUrl: 'https://friends-api.runasp.net',
   tokenExpirationInMinutes: 25,
   demoAdminCredentials: {
     email: 'admin@gmail.com',
