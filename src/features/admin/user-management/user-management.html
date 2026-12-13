@@ -1,0 +1,174 @@
+<p-confirmpopup />
+<section class="text-color">
+  <header
+    class="flex flex-col justify-between gap-5 border-b border-surface pb-6 pt-2 sm:flex-row sm:items-end"
+  >
+    <div>
+      <p class="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-primary">
+        <span class="h-1 w-6 bg-primary"></span> PEOPLE & ACCESS
+      </p>
+      <h1 class="m-0 font-serif text-3xl font-medium sm:text-4xl">Account directory</h1>
+      <p class="mt-2 text-sm text-muted-color">Review registered members and shape their access.</p>
+    </div>
+    <div class="flex items-center justify-between gap-4 sm:justify-end">
+      <span class="text-xl font-semibold text-primary"
+        >{{ users().length }}
+        <small class="text-xs font-normal text-muted-color">accounts</small></span
+      >
+      <p-button
+        label="Refresh"
+        icon="pi pi-refresh"
+        severity="secondary"
+        variant="outlined"
+        [loading]="loading()"
+        (onClick)="loadUsers()"
+      />
+    </div>
+  </header>
+
+  @if (error(); as errorMessage) {
+    <div
+      class="mt-4 flex items-start gap-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-200"
+      role="alert"
+    >
+      <i class="pi pi-exclamation-circle mt-0.5"></i><span>{{ errorMessage }}</span>
+    </div>
+  }
+  @if (success(); as successMessage) {
+    <div
+      class="mt-4 flex items-start gap-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950/30 dark:text-green-200"
+      role="status"
+    >
+      <i class="pi pi-check-circle mt-0.5"></i><span>{{ successMessage }}</span>
+    </div>
+  }
+
+  <div
+    class="mt-6 overflow-hidden rounded-lg border border-surface bg-surface-0 shadow-sm dark:bg-surface-900"
+  >
+    <div
+      class="flex flex-col justify-between gap-2 border-b border-surface bg-surface-50 px-5 py-4 dark:bg-surface-800 sm:flex-row sm:items-end"
+    >
+      <div>
+        <p class="m-0 text-[11px] font-bold tracking-widest text-primary">REGISTERED USERS</p>
+        <h2 class="mb-0 mt-1 text-lg font-semibold">Users and roles</h2>
+      </div>
+      <span class="flex items-center gap-2 text-xs text-muted-color"
+        ><i class="pi pi-info-circle text-primary"></i> Role changes replace the full role set</span
+      >
+    </div>
+
+    @if (loading() && !users().length) {
+      <div
+        class="flex min-h-64 flex-col items-center justify-center gap-3 text-sm text-muted-color"
+        role="status"
+      >
+        <i class="pi pi-spin pi-spinner text-2xl text-primary"></i
+        ><span>Loading account directory</span>
+      </div>
+    } @else if (users().length) {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+          <thead
+            class="bg-surface-50 text-[10px] font-bold tracking-wider text-muted-color dark:bg-surface-800"
+          >
+            <tr>
+              <th class="px-5 py-3">ACCOUNT</th>
+              <th class="px-5 py-3">ASSIGNED ROLES</th>
+              <th class="px-5 py-3 text-right">ACCESS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr
+                class="border-t border-surface transition-colors hover:bg-surface-50 dark:hover:bg-surface-800/60"
+              >
+                <td class="px-5 py-4">
+                  <div class="flex min-w-56 items-center gap-3">
+                    <span
+                      class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-white"
+                      >{{ initials(user.email) }}</span><span class="font-medium">{{
+                      user.email
+                    }}</span>
+                  </div>
+                </td>
+                <td class="px-5 py-4">
+                  @if (editingUserId() === user.id) {
+                    <div class="flex flex-wrap gap-2" aria-label="Choose roles">
+                      @for (role of roleOptions; track role) {
+                        <label
+                          class="flex min-h-8 cursor-pointer items-center gap-2 rounded-md border border-surface px-2.5 text-xs transition-colors hover:border-primary"
+                        >
+                          <input
+                            type="checkbox"
+                            class="accent-primary"
+                            [checked]="draftRoles().includes(role)"
+                            (change)="toggleRole(role, $any($event.target).checked)"
+                          />
+                          <span>{{ role }}</span>
+                        </label>
+                      }
+                    </div>
+                  } @else {
+                    <div class="flex flex-wrap gap-2">
+                      @for (role of user.roles; track role) {
+                        <span
+                          class="rounded px-2.5 py-1 text-xs font-medium"
+                          [class.bg-primary-100]="role === 'Member'"
+                          [class.text-primary-800]="role === 'Member'"
+                          [class.bg-orange-100]="role === 'Admin'"
+                          [class.text-orange-800]="role === 'Admin'"
+                          [class.bg-cyan-100]="role === 'Moderator'"
+                          [class.text-cyan-800]="role === 'Moderator'"
+                          >{{ role }}</span
+                        >
+                      }
+                    </div>
+                  }
+                </td>
+                <td class="px-5 py-4 text-right">
+                  @if (editingUserId() === user.id) {
+                    <div class="flex justify-end gap-2">
+                      <p-button
+                        label="Save roles"
+                        icon="pi pi-check"
+                        size="small"
+                        [loading]="savingUserId() === user.id"
+                        [disabled]="!draftRoles().length || savingUserId() !== undefined"
+                        (onClick)="saveRoles(user, $event)"
+                      />
+                      <p-button
+                        label="Cancel"
+                        severity="secondary"
+                        variant="text"
+                        size="small"
+                        [disabled]="savingUserId() !== undefined"
+                        (onClick)="cancelEditing()"
+                      />
+                    </div>
+                  } @else {
+                    <p-button
+                      label="Edit roles"
+                      icon="pi pi-sliders-h"
+                      severity="secondary"
+                      variant="outlined"
+                      size="small"
+                      [disabled]="savingUserId() !== undefined"
+                      (onClick)="beginEditing(user)"
+                    />
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!loading() && !error()) {
+      <div class="flex min-h-64 flex-col items-center justify-center px-5 text-center">
+        <i class="pi pi-users mb-3 text-3xl text-primary"></i>
+        <h3 class="m-0 text-lg font-semibold">No registered users</h3>
+        <p class="mt-2 text-sm text-muted-color">New accounts will appear here.</p>
+      </div>
+    }
+  </div>
+</section>

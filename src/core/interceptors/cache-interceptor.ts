@@ -1,4 +1,4 @@
-import { HttpEvent, HttpInterceptorFn, HttpParams } from '@angular/common/http';
+import { HttpEvent, HttpInterceptorFn, HttpParams, HttpResponse } from '@angular/common/http';
 import { of, tap } from 'rxjs';
 
 type CacheEntry = {
@@ -22,6 +22,21 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
   const invalidateCache = (urlPattern: string) => {
     for (const key of cache.keys()) {
       if (key.includes(urlPattern)) {
+        cache.delete(key);
+      }
+    }
+  };
+
+  const updateCachedBody = (urlPattern: string, update: (body: unknown) => unknown) => {
+    for (const [key, entry] of cache.entries()) {
+      if (!key.includes(urlPattern)) continue;
+
+      if (entry.response instanceof HttpResponse) {
+        cache.set(key, {
+          response: entry.response.clone({ body: update(entry.response.body) }),
+          timestamp: Date.now(),
+        });
+      } else {
         cache.delete(key);
       }
     }
@@ -68,6 +83,38 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
     tap((response) => {
       if (req.method === 'GET') {
         cache.set(cacheKey, { response, timestamp: Date.now() });
+        return;
+      }
+
+      if (!(response instanceof HttpResponse) || response.status < 200 || response.status >= 300) {
+        return;
+      }
+
+      if (req.method === 'PUT' && req.url.includes('/admin/edit-roles/')) {
+        const updatedUser = response.body as { id?: string } | null;
+        if (updatedUser?.id) {
+          updateCachedBody('/admin/users-with-roles', (body) => {
+            if (!Array.isArray(body)) return body;
+            const index = body.findIndex((user: { id?: string }) => user.id === updatedUser.id);
+            if (index < 0) return [...body, updatedUser];
+            return body.map((user: { id?: string }) =>
+              user.id === updatedUser.id ? updatedUser : user,
+            );
+          });
+        }
+      }
+
+      const photoId = req.url.split('/').pop();
+      if (
+        photoId &&
+        ((req.method === 'PUT' && req.url.includes('/admin/approve-photo/')) ||
+          (req.method === 'DELETE' && req.url.includes('/admin/reject-photo/')))
+      ) {
+        updateCachedBody('/admin/pending-approval-photos', (body) =>
+          Array.isArray(body)
+            ? body.filter((photo: { id?: string }) => photo.id !== photoId)
+            : body,
+        );
       }
     }),
   );

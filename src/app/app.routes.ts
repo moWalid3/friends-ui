@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '../core/guards/auth-guard';
 import { guestGuard } from '../core/guards/guest-guard';
+import { roleGuard } from '../core/guards/role-guard';
 import { SignIn } from '../features/auth/sign-in/sign-in';
 import { Home } from '../features/home/home';
 import { MemberList } from '../features/members/member-list/member-list';
@@ -99,6 +100,22 @@ export const routes: Routes = [
         path: 'likes',
         loadChildren: () =>
           import('../features/likes/likes.routes').then((mod) => mod.LIKES_ROUTES),
+      },
+      {
+        path: 'admin/users',
+        canActivate: [roleGuard('Admin')],
+        loadComponent: () =>
+          import('../features/admin/user-management/user-management').then(
+            (mod) => mod.UserManagement,
+          ),
+      },
+      {
+        path: 'admin/photos',
+        canActivate: [roleGuard('Admin', 'Moderator')],
+        loadComponent: () =>
+          import('../features/admin/photo-moderation/photo-moderation').then(
+            (mod) => mod.PhotoModeration,
+          ),
       },
     ],
   },

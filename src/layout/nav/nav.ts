@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { AvatarModule } from '@openng/optimus-ui/avatar';
@@ -30,34 +30,32 @@ import { ThemeService } from '../../core/services/theme-service';
   styleUrl: './nav.css',
   templateUrl: './nav.html',
 })
-export class Nav implements OnInit {
+export class Nav {
   protected themeService = inject(ThemeService);
   protected authService = inject(AuthService);
 
-  items: MenuItem[] | undefined;
+  items = computed<MenuItem[]>(() => {
+    const user = this.authService.currentUser();
+    const roles = user ? this.authService.getUserRoles(user) : [];
+    const items: MenuItem[] = [
+      { label: 'Home', routerLink: '/' },
+      { label: 'Members', routerLink: '/members' },
+      { label: 'Messages', routerLink: '/messages' },
+      { label: 'Likes', routerLink: '/likes' },
+    ];
+
+    if (roles.includes('Admin')) {
+      items.push({ label: 'Users & Roles', routerLink: '/admin/users' });
+    }
+    if (roles.includes('Admin') || roles.includes('Moderator')) {
+      items.push({ label: 'Photo Review', routerLink: '/admin/photos' });
+    }
+    return items;
+  });
 
   avatarItems: MenuItem[] | undefined;
 
   ngOnInit() {
-    this.items = [
-      {
-        label: 'Home',
-        routerLink: '/',
-      },
-      {
-        label: 'Members',
-        routerLink: '/members',
-      },
-      {
-        label: 'Messages',
-        routerLink: '/messages',
-      },
-      {
-        label: 'Likes',
-        routerLink: '/likes',
-      },
-    ];
-
     this.avatarItems = [
       {
         label: 'My profile',

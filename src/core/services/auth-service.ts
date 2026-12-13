@@ -23,6 +23,23 @@ export class AuthService {
     );
   }
 
+  getUserRoles(user: User): string[] {
+    const payload = user.token.split('.')[1];
+
+    const decoded = atob(payload);
+    const jsonPayload = JSON.parse(decoded);
+
+    const roleClaim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+
+    const roles = jsonPayload[roleClaim];
+
+    if (!roles) {
+      return [];
+    }
+
+    return Array.isArray(roles) ? roles : [roles];
+  }
+
   register(registerData: RegisterData) {
     return this.http
       .post<User>(this.baseUrl + '/auth/register', registerData, { withCredentials: true })

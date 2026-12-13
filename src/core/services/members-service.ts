@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { catchError, map, tap, throwError } from 'rxjs';
+
 import { environment } from '../../environments/environment';
 import { Member, MemberDetails, MembersQuery, UpdateMemberData } from '../types/member';
 import { PagedResult } from '../types/paged-result';
