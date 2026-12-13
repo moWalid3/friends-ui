@@ -9,6 +9,22 @@
     }
   </div>
 
+  @if (demoAdminCredentials; as credentials) {
+    <aside
+      class="mt-4 rounded-md border border-primary-200 bg-primary-50 p-3 text-sm dark:border-primary-800 dark:bg-primary-950/30"
+    >
+      <div class="mb-2 flex items-center gap-2 font-semibold text-primary">
+        <i class="pi pi-shield"></i><span>Practice admin account</span>
+      </div>
+      <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+        <dt class="text-muted-color">Email</dt>
+        <dd class="m-0 font-mono">{{ credentials.email }}</dd>
+        <dt class="text-muted-color">Password</dt>
+        <dd class="m-0 font-mono">{{ credentials.password }}</dd>
+      </dl>
+    </aside>
+  }
+
   <form [formGroup]="signInForm" (ngSubmit)="onSubmit()" class="space-y-6 mt-3">
     <div class="flex flex-col">
       <label for="email">Email</label>

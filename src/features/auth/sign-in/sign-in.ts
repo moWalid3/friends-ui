@@ -9,6 +9,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AuthService } from '../../../core/services/auth-service';
 import { LoginData } from '../../../core/types/auth';
+import { environment } from '../../../environments/environment';
 
 @Component({
   imports: [
@@ -27,6 +28,7 @@ import { LoginData } from '../../../core/types/auth';
   },
 })
 export class SignIn {
+  protected demoAdminCredentials = environment.demoAdminCredentials;
   private messageService = inject(MessageService);
   private authService = inject(AuthService);
   private router = inject(Router);
