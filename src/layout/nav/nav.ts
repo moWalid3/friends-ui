@@ -37,12 +37,15 @@ export class Nav {
   items = computed<MenuItem[]>(() => {
     const user = this.authService.currentUser();
     const roles = user ? this.authService.getUserRoles(user) : [];
-    const items: MenuItem[] = [
-      { label: 'Home', routerLink: '/' },
-      { label: 'Members', routerLink: '/members' },
-      { label: 'Messages', routerLink: '/messages' },
-      { label: 'Likes', routerLink: '/likes' },
-    ];
+    const items: MenuItem[] = [{ label: 'Home', routerLink: '/' }];
+
+    if (user) {
+      items.push(
+        { label: 'Members', routerLink: '/members' },
+        { label: 'Messages', routerLink: '/messages' },
+        { label: 'Likes', routerLink: '/likes' },
+      );
+    }
 
     if (roles.includes('Admin')) {
       items.push({ label: 'Users & Roles', routerLink: '/admin/users' });

@@ -99,6 +99,7 @@ export class AuthService {
 
   logoutClient() {
     clearInterval(this.interval());
+    this.interval.set(undefined);
     this.user.set(undefined);
     this.router.navigateByUrl('/sign-in');
     this.likesService.clearLikedMemberIds();
